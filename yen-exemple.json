@@ -1,0 +1,354 @@
+{
+  "app": "yen",
+  "version": 2,
+  "initialSavings": 350000,
+  "initialSavingsUpdatedAt": 1766200000000,
+  "recurringIncome": 320000,
+  "recurringIncomeUpdatedAt": 1766200000000,
+  "recurringFixed": [
+    {
+      "id": "rf_loyer",
+      "name": "Loyer appartement",
+      "amount": 95000,
+      "category": "logement",
+      "updatedAt": 1766200000000
+    },
+    {
+      "id": "rf_elec",
+      "name": "Électricité & Gaz",
+      "amount": 11500,
+      "category": "logement",
+      "updatedAt": 1766200000000
+    },
+    {
+      "id": "rf_tel",
+      "name": "Forfait mobile & fibre",
+      "amount": 6800,
+      "category": "logement",
+      "updatedAt": 1766200000000
+    },
+    {
+      "id": "rf_pass",
+      "name": "Pass Suica / Commuter",
+      "amount": 9200,
+      "category": "transports",
+      "updatedAt": 1766200000000
+    },
+    {
+      "id": "rf_assur",
+      "name": "Assurance santé",
+      "amount": 14500,
+      "category": "sante",
+      "updatedAt": 1766200000000
+    }
+  ],
+  "categoryBudgets": {
+    "alimentation": 55000,
+    "loisirs": 25000,
+    "sorties": 25000
+  },
+  "categoryBudgetsUpdatedAt": 1766200000000,
+  "savingsPockets": [
+    {
+      "id": "p_secu",
+      "name": "Matelas de sécurité",
+      "percent": 50,
+      "color": "#111827",
+      "updatedAt": 1766200000000
+    },
+    {
+      "id": "p_voyage",
+      "name": "Voyages Japon",
+      "percent": 30,
+      "color": "#6366F1",
+      "updatedAt": 1766200000000
+    },
+    {
+      "id": "p_projets",
+      "name": "Projets & Tech",
+      "percent": 20,
+      "color": "#14B8A6",
+      "updatedAt": 1766200000000
+    }
+  ],
+  "gifts": [
+    {
+      "id": "g_1",
+      "type": "in",
+      "label": "Virement cagnotte Noël",
+      "amount": 30000,
+      "date": "2026-11-25",
+      "updatedAt": 1766200000000
+    },
+    {
+      "id": "g_2",
+      "type": "out",
+      "label": "Coffret thé vert Uji",
+      "amount": 4800,
+      "date": "2026-12-08",
+      "updatedAt": 1766200000000
+    },
+    {
+      "id": "g_3",
+      "type": "out",
+      "label": "Livre photo architecture",
+      "amount": 6200,
+      "date": "2026-12-15",
+      "updatedAt": 1766200000000
+    }
+  ],
+  "months": {
+    "2026-10": {
+      "key": "2026-10",
+      "income": 320000,
+      "incomeUpdatedAt": 1766200000000,
+      "fixedCharges": [
+        {
+          "id": "fc_202610_1",
+          "sourceRecurringId": "rf_loyer",
+          "name": "Loyer appartement",
+          "amount": 95000,
+          "category": "logement",
+          "updatedAt": 1766200000000
+        },
+        {
+          "id": "fc_202610_2",
+          "sourceRecurringId": "rf_elec",
+          "name": "Électricité & Gaz",
+          "amount": 10800,
+          "category": "logement",
+          "updatedAt": 1766200000000
+        },
+        {
+          "id": "fc_202610_3",
+          "sourceRecurringId": "rf_tel",
+          "name": "Forfait mobile & fibre",
+          "amount": 6800,
+          "category": "logement",
+          "updatedAt": 1766200000000
+        },
+        {
+          "id": "fc_202610_4",
+          "sourceRecurringId": "rf_pass",
+          "name": "Pass Suica / Commuter",
+          "amount": 9200,
+          "category": "transports",
+          "updatedAt": 1766200000000
+        },
+        {
+          "id": "fc_202610_5",
+          "sourceRecurringId": "rf_assur",
+          "name": "Assurance santé",
+          "amount": 14500,
+          "category": "sante",
+          "updatedAt": 1766200000000
+        }
+      ],
+      "expenses": [
+        {
+          "id": "ex_202610_1",
+          "label": "Supermarché Life",
+          "amount": 24600,
+          "category": "alimentation",
+          "date": "2026-10-06",
+          "updatedAt": 1766200000000
+        },
+        {
+          "id": "ex_202610_2",
+          "label": "Konbini & déjeuners",
+          "amount": 18400,
+          "category": "alimentation",
+          "date": "2026-10-14",
+          "updatedAt": 1766200000000
+        },
+        {
+          "id": "ex_202610_3",
+          "label": "Izakaya entre amis",
+          "amount": 14200,
+          "category": "sorties",
+          "date": "2026-10-18",
+          "updatedAt": 1766200000000
+        },
+        {
+          "id": "ex_202610_4",
+          "label": "Week-end Kamakura",
+          "amount": 22500,
+          "category": "voyages",
+          "date": "2026-10-24",
+          "updatedAt": 1766200000000
+        },
+        {
+          "id": "ex_202610_5",
+          "label": "Cinéma & ramen",
+          "amount": 8900,
+          "category": "loisirs",
+          "date": "2026-10-28",
+          "updatedAt": 1766200000000
+        }
+      ]
+    },
+    "2026-11": {
+      "key": "2026-11",
+      "income": 320000,
+      "incomeUpdatedAt": 1766200000000,
+      "fixedCharges": [
+        {
+          "id": "fc_202611_1",
+          "sourceRecurringId": "rf_loyer",
+          "name": "Loyer appartement",
+          "amount": 95000,
+          "category": "logement",
+          "updatedAt": 1766200000000
+        },
+        {
+          "id": "fc_202611_2",
+          "sourceRecurringId": "rf_elec",
+          "name": "Électricité & Gaz",
+          "amount": 11500,
+          "category": "logement",
+          "updatedAt": 1766200000000
+        },
+        {
+          "id": "fc_202611_3",
+          "sourceRecurringId": "rf_tel",
+          "name": "Forfait mobile & fibre",
+          "amount": 6800,
+          "category": "logement",
+          "updatedAt": 1766200000000
+        },
+        {
+          "id": "fc_202611_4",
+          "sourceRecurringId": "rf_pass",
+          "name": "Pass Suica / Commuter",
+          "amount": 9200,
+          "category": "transports",
+          "updatedAt": 1766200000000
+        },
+        {
+          "id": "fc_202611_5",
+          "sourceRecurringId": "rf_assur",
+          "name": "Assurance santé",
+          "amount": 14500,
+          "category": "sante",
+          "updatedAt": 1766200000000
+        }
+      ],
+      "expenses": [
+        {
+          "id": "ex_202611_1",
+          "label": "Courses hebdomadaires",
+          "amount": 38200,
+          "category": "alimentation",
+          "date": "2026-11-09",
+          "updatedAt": 1766200000000
+        },
+        {
+          "id": "ex_202611_2",
+          "label": "Veste Uniqlo hiver",
+          "amount": 12900,
+          "category": "achats",
+          "date": "2026-11-15",
+          "updatedAt": 1766200000000
+        },
+        {
+          "id": "ex_202611_3",
+          "label": "Dîner yakiniku",
+          "amount": 11800,
+          "category": "sorties",
+          "date": "2026-11-21",
+          "updatedAt": 1766200000000
+        },
+        {
+          "id": "ex_202611_4",
+          "label": "Exposition & café",
+          "amount": 6400,
+          "category": "loisirs",
+          "date": "2026-11-27",
+          "updatedAt": 1766200000000
+        }
+      ]
+    },
+    "2026-12": {
+      "key": "2026-12",
+      "income": 320000,
+      "incomeUpdatedAt": 1766200000000,
+      "fixedCharges": [
+        {
+          "id": "fc_202612_1",
+          "sourceRecurringId": "rf_loyer",
+          "name": "Loyer appartement",
+          "amount": 95000,
+          "category": "logement",
+          "updatedAt": 1766200000000
+        },
+        {
+          "id": "fc_202612_2",
+          "sourceRecurringId": "rf_elec",
+          "name": "Électricité & Gaz",
+          "amount": 11500,
+          "category": "logement",
+          "updatedAt": 1766200000000
+        },
+        {
+          "id": "fc_202612_3",
+          "sourceRecurringId": "rf_tel",
+          "name": "Forfait mobile & fibre",
+          "amount": 6800,
+          "category": "logement",
+          "updatedAt": 1766200000000
+        },
+        {
+          "id": "fc_202612_4",
+          "sourceRecurringId": "rf_pass",
+          "name": "Pass Suica / Commuter",
+          "amount": 9200,
+          "category": "transports",
+          "updatedAt": 1766200000000
+        },
+        {
+          "id": "fc_202612_5",
+          "sourceRecurringId": "rf_assur",
+          "name": "Assurance santé",
+          "amount": 14500,
+          "category": "sante",
+          "updatedAt": 1766200000000
+        }
+      ],
+      "expenses": [
+        {
+          "id": "ex_202612_1",
+          "label": "Courses supermarché",
+          "amount": 16400,
+          "category": "alimentation",
+          "date": "2026-12-04",
+          "updatedAt": 1766200000000
+        },
+        {
+          "id": "ex_202612_2",
+          "label": "Ramen & gyoza",
+          "amount": 2800,
+          "category": "loisirs",
+          "date": "2026-12-09",
+          "updatedAt": 1766200000000
+        },
+        {
+          "id": "ex_202612_3",
+          "label": "Shinkansen escapade",
+          "amount": 19600,
+          "category": "voyages",
+          "date": "2026-12-13",
+          "updatedAt": 1766200000000
+        },
+        {
+          "id": "ex_202612_4",
+          "label": "Soirée bar cocktails",
+          "amount": 7500,
+          "category": "sorties",
+          "date": "2026-12-18",
+          "updatedAt": 1766200000000
+        }
+      ]
+    }
+  },
+  "deletedIds": {}
+}

@@ -1,0 +1,2808 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="yen" />
+  <meta name="theme-color" content="#F4F5F7" />
+  <title>yen</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    /* ==========================================================================
+       YEN — DESIGN MINIMALISTE DOUX (STYLE iOS / BUDDY) — 100 % AUTONOME
+       ========================================================================== */
+    :root {
+      --bg: #F4F5F7;
+      --surface: #FFFFFF;
+      --surface-subtle: #F7F8FA;
+      --surface-pill: #EEF0F4;
+      --track-bg: #EAECEF;
+      --border: rgba(15, 23, 42, 0.055);
+      --border-strong: rgba(15, 23, 42, 0.11);
+      --text: #111827;
+      --text-secondary: #6B7280;
+      --text-tertiary: #9CA3AF;
+      --accent: #111827;
+      --green: #10B981;
+      --green-bg: #E7F8F1;
+      --green-text: #059669;
+      --red: #EF4444;
+      --red-bg: #FEECEC;
+      --red-text: #DC2626;
+      --shadow-card: 0 2px 12px rgba(15, 23, 42, 0.035);
+      --shadow-float: 0 8px 26px rgba(15, 23, 42, 0.095);
+      --radius-card: 24px;
+      --radius-inner: 15px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: calc(18px + var(--safe-top)) 18px calc(108px + var(--safe-bottom));
+    }
+
+    /* En-tête unifié : sous-titre "yen" en minuscules + grand titre, rien à droite */
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+      margin-bottom: 18px;
+      padding: 2px 2px 0;
+    }
+
+    .header-titles {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .app-eyebrow {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-transform: lowercase !important;
+      letter-spacing: 0.01em;
+      line-height: 1.2;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 29px;
+      font-weight: 700;
+      letter-spacing: -0.028em;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .back-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.14s ease, color 0.14s ease;
+    }
+
+    .back-strip:active {
+      transform: scale(0.97);
+    }
+
+    /* Cartes */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .card-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* Carte Héro Budget */
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .hero-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--green-bg);
+      color: var(--green-text);
+    }
+
+    .pill-badge.negative {
+      background: var(--red-bg);
+      color: var(--red-text);
+    }
+
+    .pill-badge.neutral {
+      background: var(--surface-pill);
+      color: var(--text-secondary);
+    }
+
+    .hero-amount {
+      font-size: 40px;
+      font-weight: 750;
+      letter-spacing: -0.035em;
+      line-height: 1.1;
+      margin: 4px 0 18px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-amount.negative {
+      color: var(--red-text);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stats-grid.two-cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stat-tile {
+      background: var(--surface-subtle);
+      border: 1px solid rgba(15, 23, 42, 0.035);
+      border-radius: var(--radius-inner);
+      padding: 11px 11px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .stat-tile.static {
+      cursor: default;
+    }
+
+    .stat-tile:not(.static):active {
+      transform: scale(0.975);
+      background: var(--surface-pill);
+    }
+
+    .stat-tile-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+      line-height: 1.25;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .stat-tile-value {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.015em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Frise continue bord à bord (zéro espace, zéro arrondi interne) */
+    .frieze-track {
+      width: 100%;
+      height: 14px;
+      background: var(--track-bg);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      gap: 0;
+      padding: 0;
+    }
+
+    .frieze-track.mini {
+      height: 9px;
+    }
+
+    .frieze-segment {
+      height: 100%;
+      margin: 0;
+      border-radius: 0 !important;
+      border: none;
+      flex-shrink: 0;
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .frieze-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-top: 13px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .legend-val {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .empty-hint {
+      font-size: 13px;
+      color: var(--text-tertiary);
+      margin-top: 11px;
+    }
+
+    /* Groupes de catégories */
+    .section-group-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin: 16px 4px 8px;
+      letter-spacing: 0.01em;
+    }
+
+    .cat-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cat-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 2px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: opacity 0.14s ease;
+    }
+
+    .cat-row:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .cat-row:first-child {
+      padding-top: 2px;
+    }
+
+    .cat-row:active {
+      opacity: 0.65;
+    }
+
+    .cat-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .cat-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cat-top-line {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cat-name {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .cat-amount {
+      font-size: 14.5px;
+      font-weight: 650;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cat-meta {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-top: 2px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .target-bar-track {
+      width: 100%;
+      height: 5px;
+      background: var(--track-bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .target-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Liste des transactions / dépenses */
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tx-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 2px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .tx-row:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .tx-row:first-child {
+      padding-top: 2px;
+    }
+
+    .tx-row:active {
+      opacity: 0.65;
+    }
+
+    .tx-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tx-title {
+      font-size: 14px;
+      font-weight: 550;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-sub {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-top: 2px;
+    }
+
+    .tx-amount {
+      font-size: 14.5px;
+      font-weight: 650;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .tx-amount.positive {
+      color: var(--green-text);
+    }
+
+    /* Boutons standards */
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 13px;
+      padding: 11px 15px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.14s ease, background 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.975);
+    }
+
+    .btn-primary {
+      background: var(--text);
+      color: #FFFFFF;
+    }
+
+    .btn-subtle {
+      background: var(--surface-subtle);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-danger-soft {
+      background: var(--red-bg);
+      color: var(--red-text);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 12.5px;
+      border-radius: 10px;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* Champs formulaires */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 550;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .input, .select {
+      width: 100%;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 13px;
+      padding: 11px 13px;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--text);
+      background: #FFFFFF;
+    }
+
+    .form-inline {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 12px;
+      background: var(--surface-subtle);
+      border-radius: 13px;
+      cursor: pointer;
+      user-select: none;
+      margin: 10px 0 14px;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      margin-top: 2px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .checkbox-text {
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .checkbox-hint {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Cartes Mois précédents */
+    .month-card {
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    .month-card:active {
+      transform: scale(0.985);
+    }
+
+    .month-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .month-card-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.015em;
+    }
+
+    .month-card-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Bouton flottant d'ajout rapide (+) */
+    .fab-add {
+      position: fixed;
+      right: max(18px, calc(50% - 242px));
+      bottom: calc(68px + var(--safe-bottom));
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--text);
+      color: #FFFFFF;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 22px rgba(17, 24, 39, 0.22);
+      cursor: pointer;
+      z-index: 40;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .fab-add:active {
+      transform: scale(0.92);
+    }
+
+    .fab-add.hidden {
+      display: none;
+    }
+
+    /* ==========================================================================
+       BARRE DE NAVIGATION FLOTTANTE COMPACTE (STYLE WORK LOG / iOS GLASS)
+       5 icônes uniquement, zéro texte, icônes rapetissées et rapprochées
+       ========================================================================== */
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(13px + var(--safe-bottom));
+      width: max-content;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 7px;
+      background: rgba(255, 255, 255, 0.76);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      border: 1px solid rgba(15, 23, 42, 0.075);
+      border-radius: 999px;
+      box-shadow: var(--shadow-float);
+      z-index: 50;
+    }
+
+    .nav-btn {
+      width: 38px;
+      height: 36px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: #6B7280;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+    }
+
+    .nav-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke-width: 1.85;
+      flex-shrink: 0;
+    }
+
+    .nav-btn.active {
+      background: var(--text);
+      color: #FFFFFF;
+    }
+
+    .nav-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Modales / Feuilles iOS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.34);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 26px;
+      padding: 20px 20px calc(20px + var(--safe-bottom));
+      box-shadow: 0 18px 48px rgba(15, 23, 42, 0.18);
+      animation: sheetUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-pill);
+      color: var(--text-secondary);
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cat-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .cat-pick-item {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      border-radius: 13px;
+      padding: 8px 4px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .cat-pick-item.selected {
+      background: var(--text);
+      color: #FFFFFF;
+      border-color: var(--text);
+    }
+
+    .cat-pick-emoji {
+      font-size: 18px;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .cat-pick-name {
+      font-size: 11px;
+      font-weight: 550;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Statut synchro discret */
+    .sync-status {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 10px;
+      line-height: 1.4;
+    }
+
+    .sync-status.ok {
+      color: var(--green-text);
+    }
+
+    .sync-status.err {
+      color: var(--red-text);
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(14px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: rgba(17, 24, 39, 0.92);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 550;
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <main class="app-shell" id="app-view"></main>
+
+  <button id="fab-add" class="fab-add" aria-label="Ajouter une dépense" title="Ajouter une dépense">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+      <path d="M12 5v14M5 12h14"/>
+    </svg>
+  </button>
+
+  <!-- Barre de navigation inférieure compacte à 5 icônes (zéro texte) -->
+  <nav class="bottom-nav" aria-label="Navigation principale">
+    <!-- 1. Cadeaux -->
+    <button class="nav-btn" data-tab="gifts" aria-label="Cadeaux">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3.5" y="8.5" width="17" height="4" rx="1.2"/>
+        <path d="M5.5 12.5v6.5a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5v-6.5"/>
+        <path d="M12 8.5v12"/>
+        <path d="M12 8.5H8.5a2.2 2.2 0 1 1 0-4.4c2.2 0 3.5 4.4 3.5 4.4Z"/>
+        <path d="M12 8.5h3.5a2.2 2.2 0 1 0 0-4.4c-2.2 0-3.5 4.4-3.5 4.4Z"/>
+      </svg>
+    </button>
+
+    <!-- 2. Épargne (¥ stylisé au trait) -->
+    <button class="nav-btn" data-tab="savings" aria-label="Épargne">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6.8 4.5L12 11.8L17.2 4.5"/>
+        <path d="M12 11.8V19.8"/>
+        <path d="M8 13.2H16"/>
+        <path d="M8 16.4H16"/>
+      </svg>
+    </button>
+
+    <!-- 3. Mois en cours (Portefeuille au centre) -->
+    <button class="nav-btn active" data-tab="current" aria-label="Mois en cours">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18a2 2 0 0 1 2 2v2"/>
+        <rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/>
+        <path d="M16 13.5h4.5"/>
+        <circle cx="16.2" cy="13.5" r="1" fill="currentColor" stroke="none"/>
+      </svg>
+    </button>
+
+    <!-- 4. Mois précédents -->
+    <button class="nav-btn" data-tab="history" aria-label="Mois précédents">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3.8" y="5" width="16.4" height="15.2" rx="2.5"/>
+        <path d="M8 3.5v3M16 3.5v3M3.8 9.5h16.4"/>
+        <path d="M8.5 13.5h3M8.5 16.8h7"/>
+      </svg>
+    </button>
+
+    <!-- 5. Réglages (Roue crantée) -->
+    <button class="nav-btn" data-tab="settings" aria-label="Réglages">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3.1"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+      </svg>
+    </button>
+  </nav>
+
+  <!-- Modale universelle -->
+  <div id="modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet" id="modal-content"></div>
+  </div>
+
+  <!-- Input fichier caché pour Import JSON -->
+  <input type="file" id="json-file-input" accept=".json,application/json" style="display:none" />
+
+  <script>
+    /* ==========================================================================
+       CONFIGURATION & CATÉGORIES
+       ========================================================================== */
+    const STORAGE_KEY = "yen_budget_state_v1";
+    const SYNC_CONFIG_KEY = "yen_github_sync_v1";
+    const GIST_FILENAME = "yen-data.json";
+
+    const CATEGORIES = [
+      // Essentiels
+      { id: "logement",     name: "Logement",     emoji: "🏠", group: "Essentiels", color: "#5B8DEF", bg: "#EEF4FF" },
+      { id: "alimentation", name: "Alimentation", emoji: "🛒", group: "Essentiels", color: "#2EAD6B", bg: "#EAF9F0" },
+      { id: "transports",   name: "Transports",   emoji: "🚇", group: "Essentiels", color: "#0EA5E9", bg: "#E8F7FE" },
+      { id: "sante",        name: "Santé",        emoji: "💊", group: "Essentiels", color: "#14B8A6", bg: "#E7FAF7" },
+      // Plaisirs
+      { id: "loisirs",      name: "Loisirs",      emoji: "🍕", group: "Plaisirs",   color: "#F59E0B", bg: "#FEF5E6" },
+      { id: "sorties",      name: "Sorties",      emoji: "🥂", group: "Plaisirs",   color: "#EF6C57", bg: "#FEEDEA" },
+      { id: "achats",       name: "Achats",       emoji: "🛍️", group: "Plaisirs",   color: "#8B5CF6", bg: "#F3EEFE" },
+      { id: "voyages",      name: "Voyages",      emoji: "🚃", group: "Plaisirs",   color: "#6366F1", bg: "#EEF0FE" }
+    ];
+
+    const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
+
+    const MONTHS_FR = [
+      "Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
+      "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"
+    ];
+
+    const POCKET_COLORS = ["#111827", "#5B8DEF", "#14B8A6", "#8B5CF6", "#F59E0B", "#EF6C57"];
+
+    /* ==========================================================================
+       UTILITAIRES DATES & FORMATAGE YEN (¥ SANS DÉCIMALES)
+       ========================================================================== */
+    function uid(prefix = "id") {
+      return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+    }
+
+    function toYenInt(val) {
+      const n = Number(val);
+      return Number.isFinite(n) ? Math.round(n) : 0;
+    }
+
+    function fmtYen(val, signed = false) {
+      const n = toYenInt(val);
+      const absStr = Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "\u202F");
+      if (n < 0) return "-" + absStr + " ¥";
+      if (signed && n > 0) return "+" + absStr + " ¥";
+      return absStr + " ¥";
+    }
+
+    function getRealCurrentMonthKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      return `${y}-${m}`;
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatMonthTitle(monthKey) {
+      const [y, m] = String(monthKey).split("-").map(Number);
+      if (!y || !m || m < 1 || m > 12) return monthKey;
+      return `${MONTHS_FR[m - 1]} ${y}`;
+    }
+
+    function formatShortDate(isoStr) {
+      if (!isoStr) return "";
+      const parts = String(isoStr).split("-");
+      if (parts.length !== 3) return isoStr;
+      const d = Number(parts[2]);
+      const m = Number(parts[1]);
+      if (!d || !m || m < 1 || m > 12) return isoStr;
+      return `${d} ${MONTHS_FR[m - 1].toLowerCase().slice(0, 4).replace(/\.$/, "")}`;
+    }
+
+    function nextMonthKey(key) {
+      let [y, m] = key.split("-").map(Number);
+      m += 1;
+      if (m > 12) { m = 1; y += 1; }
+      return `${y}-${String(m).padStart(2, "0")}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    /* ==========================================================================
+       ÉTAT VIERGE PAR DÉFAUT (ZÉRO DONNÉE D'EXEMPLE)
+       ========================================================================== */
+    function createBlankState() {
+      const currentKey = getRealCurrentMonthKey();
+      return {
+        app: "yen",
+        version: 2,
+        initialSavings: 0,
+        initialSavingsUpdatedAt: 0,
+        recurringIncome: 0,
+        recurringIncomeUpdatedAt: 0,
+        recurringFixed: [],
+        categoryBudgets: {},
+        categoryBudgetsUpdatedAt: 0,
+        savingsPockets: [
+          { id: "pocket_default", name: "Épargne générale", percent: 100, color: "#111827", updatedAt: 0 }
+        ],
+        gifts: [],
+        months: {
+          [currentKey]: {
+            key: currentKey,
+            income: 0,
+            incomeUpdatedAt: 0,
+            fixedCharges: [],
+            expenses: []
+          }
+        },
+        deletedIds: {}
+      };
+    }
+
+    function normalizeState(raw) {
+      const base = createBlankState();
+      if (!raw || typeof raw !== "object") return base;
+
+      const out = {
+        app: "yen",
+        version: 2,
+        initialSavings: toYenInt(raw.initialSavings ?? 0),
+        initialSavingsUpdatedAt: Number(raw.initialSavingsUpdatedAt ?? (raw.initialSavings ? 1 : 0)),
+        recurringIncome: toYenInt(raw.recurringIncome ?? 0),
+        recurringIncomeUpdatedAt: Number(raw.recurringIncomeUpdatedAt ?? (raw.recurringIncome ? 1 : 0)),
+        recurringFixed: Array.isArray(raw.recurringFixed) ? raw.recurringFixed.map(f => ({
+          id: String(f.id || uid("rf")),
+          name: String(f.name || "Charge fixe"),
+          amount: Math.max(0, toYenInt(f.amount)),
+          category: CAT_MAP[f.category] ? f.category : "logement",
+          updatedAt: Number(f.updatedAt || 1)
+        })) : [],
+        categoryBudgets: {},
+        categoryBudgetsUpdatedAt: Number(raw.categoryBudgetsUpdatedAt ?? 0),
+        savingsPockets: [],
+        gifts: Array.isArray(raw.gifts) ? raw.gifts.map(g => ({
+          id: String(g.id || uid("g")),
+          type: g.type === "out" ? "out" : "in",
+          label: String(g.label || (g.type === "out" ? "Cadeau" : "Ajout cagnotte")),
+          amount: Math.max(0, toYenInt(g.amount)),
+          date: String(g.date || getTodayISO()),
+          updatedAt: Number(g.updatedAt || 1)
+        })) : [],
+        months: {},
+        deletedIds: (raw.deletedIds && typeof raw.deletedIds === "object") ? { ...raw.deletedIds } : {}
+      };
+
+      if (raw.categoryBudgets && typeof raw.categoryBudgets === "object") {
+        for (const c of CATEGORIES) {
+          const v = toYenInt(raw.categoryBudgets[c.id] || 0);
+          if (v > 0) out.categoryBudgets[c.id] = v;
+        }
+        if (Object.keys(out.categoryBudgets).length > 0 && !out.categoryBudgetsUpdatedAt) {
+          out.categoryBudgetsUpdatedAt = 1;
+        }
+      }
+
+      if (Array.isArray(raw.savingsPockets) && raw.savingsPockets.length > 0) {
+        out.savingsPockets = raw.savingsPockets.map((p, idx) => ({
+          id: String(p.id || uid("p")),
+          name: String(p.name || "Poche"),
+          percent: Math.max(0, Math.min(100, toYenInt(p.percent))),
+          color: String(p.color || POCKET_COLORS[idx % POCKET_COLORS.length]),
+          updatedAt: Number(p.updatedAt ?? 0)
+        }));
+      } else {
+        out.savingsPockets = base.savingsPockets;
+      }
+
+      if (raw.months && typeof raw.months === "object") {
+        for (const [k, m] of Object.entries(raw.months)) {
+          if (!/^\d{4}-\d{2}$/.test(k) || !m) continue;
+          out.months[k] = {
+            key: k,
+            income: Math.max(0, toYenInt(m.income ?? 0)),
+            incomeUpdatedAt: Number(m.incomeUpdatedAt ?? (m.income ? 1 : 0)),
+            fixedCharges: Array.isArray(m.fixedCharges) ? m.fixedCharges.map(fc => ({
+              id: String(fc.id || uid("fc")),
+              sourceRecurringId: fc.sourceRecurringId ? String(fc.sourceRecurringId) : null,
+              name: String(fc.name || "Charge fixe"),
+              amount: Math.max(0, toYenInt(fc.amount)),
+              category: CAT_MAP[fc.category] ? fc.category : "logement",
+              updatedAt: Number(fc.updatedAt || 1)
+            })) : [],
+            expenses: Array.isArray(m.expenses) ? m.expenses.map(ex => ({
+              id: String(ex.id || uid("ex")),
+              label: String(ex.label || CAT_MAP[ex.category]?.name || "Dépense"),
+              amount: Math.max(0, toYenInt(ex.amount)),
+              category: CAT_MAP[ex.category] ? ex.category : "alimentation",
+              date: String(ex.date || `${k}-01`),
+              updatedAt: Number(ex.updatedAt || 1)
+            })) : []
+          };
+        }
+      }
+
+      return out;
+    }
+
+    /* ==========================================================================
+       GÉNÉRATION AUTOMATIQUE DU MOIS CALENDAIRE EN COURS
+       ========================================================================== */
+    function buildMonthFromRecurring(state, monthKey) {
+      const ts = state.recurringIncomeUpdatedAt > 0 ? 1 : 0;
+      const charges = state.recurringFixed
+        .filter(rf => !state.deletedIds[rf.id])
+        .map(rf => ({
+          id: `fc_${monthKey.replace("-", "")}_${rf.id}`,
+          sourceRecurringId: rf.id,
+          name: rf.name,
+          amount: rf.amount,
+          category: rf.category,
+          updatedAt: 1
+        }))
+        .filter(fc => !state.deletedIds[fc.id]);
+
+      return {
+        key: monthKey,
+        income: state.recurringIncome,
+        incomeUpdatedAt: ts,
+        fixedCharges: charges,
+        expenses: []
+      };
+    }
+
+    function ensureCalendarMonths(state) {
+      const realCurrent = getRealCurrentMonthKey();
+      const existingKeys = Object.keys(state.months).sort();
+      let changed = false;
+
+      if (existingKeys.length === 0) {
+        state.months[realCurrent] = buildMonthFromRecurring(state, realCurrent);
+        return true;
+      }
+
+      // Rattrape les mois intermédiaires éventuels jusqu'au mois calendaire réel
+      const latestExisting = existingKeys[existingKeys.length - 1];
+      if (latestExisting < realCurrent) {
+        let cursor = nextMonthKey(latestExisting);
+        let guard = 0;
+        while (cursor <= realCurrent && guard < 120) {
+          if (!state.months[cursor]) {
+            state.months[cursor] = buildMonthFromRecurring(state, cursor);
+            changed = true;
+          }
+          cursor = nextMonthKey(cursor);
+          guard++;
+        }
+      } else if (!state.months[realCurrent]) {
+        state.months[realCurrent] = buildMonthFromRecurring(state, realCurrent);
+        changed = true;
+      }
+
+      return changed;
+    }
+
+    /* ==========================================================================
+       MOTEUR DE FUSION NON DESTRUCTIVE (STYLE TABI — UNION ADDITIVE PAR ID)
+       ========================================================================== */
+    function mergeCollectionById(localArr = [], remoteArr = [], deletedIds = {}) {
+      const map = new Map();
+      for (const item of [...remoteArr, ...localArr]) {
+        if (!item || !item.id) continue;
+        const delTs = deletedIds[item.id];
+        const itemTs = Number(item.updatedAt || 0);
+        if (delTs && delTs >= itemTs) continue;
+
+        const existing = map.get(item.id);
+        if (!existing || itemTs >= Number(existing.updatedAt || 0)) {
+          map.set(item.id, { ...item });
+        }
+      }
+      return Array.from(map.values());
+    }
+
+    function mergeFixedChargesForMonth(localCharges = [], remoteCharges = [], deletedIds = {}) {
+      const merged = mergeCollectionById(localCharges, remoteCharges, deletedIds);
+      // Évite les doublons si deux appareils ont généré la même charge récurrente sur le même mois
+      const byRecurring = new Map();
+      const result = [];
+      for (const fc of merged) {
+        if (!fc.sourceRecurringId) {
+          result.push(fc);
+          continue;
+        }
+        const prev = byRecurring.get(fc.sourceRecurringId);
+        if (!prev) {
+          byRecurring.set(fc.sourceRecurringId, fc);
+        } else if (Number(fc.updatedAt || 0) >= Number(prev.updatedAt || 0)) {
+          byRecurring.set(fc.sourceRecurringId, fc);
+        }
+      }
+      return [...Array.from(byRecurring.values()), ...result];
+    }
+
+    function mergeStates(localRaw, remoteRaw) {
+      const L = normalizeState(localRaw);
+      const R = normalizeState(remoteRaw);
+
+      // 1. Union des suppressions volontaires (tombstones)
+      const deletedIds = { ...R.deletedIds };
+      for (const [id, ts] of Object.entries(L.deletedIds)) {
+        deletedIds[id] = Math.max(Number(ts || 0), Number(deletedIds[id] || 0));
+      }
+
+      // 2. Scalaires horodatés (un appareil neuf à updatedAt=0 n'écrase jamais une valeur existante)
+      const useLocalInit = L.initialSavingsUpdatedAt >= R.initialSavingsUpdatedAt;
+      const useLocalRecInc = L.recurringIncomeUpdatedAt >= R.recurringIncomeUpdatedAt;
+      const useLocalBudgets = L.categoryBudgetsUpdatedAt >= R.categoryBudgetsUpdatedAt;
+
+      // 3. Poches d'épargne : si un côté n'a que la poche par défaut non modifiée (updatedAt=0) et l'autre a été personnalisé, garder le personnalisé
+      const lDefaultOnly = L.savingsPockets.length === 1 && L.savingsPockets[0].id === "pocket_default" && L.savingsPockets[0].updatedAt === 0;
+      const rDefaultOnly = R.savingsPockets.length === 1 && R.savingsPockets[0].id === "pocket_default" && R.savingsPockets[0].updatedAt === 0;
+      let mergedPockets;
+      if (lDefaultOnly && !rDefaultOnly) {
+        mergedPockets = mergeCollectionById([], R.savingsPockets, deletedIds);
+      } else if (rDefaultOnly && !lDefaultOnly) {
+        mergedPockets = mergeCollectionById(L.savingsPockets, [], deletedIds);
+      } else {
+        mergedPockets = mergeCollectionById(L.savingsPockets, R.savingsPockets, deletedIds);
+      }
+      if (mergedPockets.length === 0) {
+        mergedPockets = [{ id: "pocket_default", name: "Épargne générale", percent: 100, color: "#111827", updatedAt: 0 }];
+      }
+
+      // 4. Union additive de tous les mois et de leurs dépenses / charges
+      const allMonthKeys = Array.from(new Set([...Object.keys(R.months), ...Object.keys(L.months)])).sort();
+      const mergedMonths = {};
+      for (const k of allMonthKeys) {
+        const lm = L.months[k];
+        const rm = R.months[k];
+        if (lm && !rm) {
+          mergedMonths[k] = {
+            ...lm,
+            fixedCharges: mergeFixedChargesForMonth(lm.fixedCharges, [], deletedIds),
+            expenses: mergeCollectionById(lm.expenses, [], deletedIds)
+          };
+        } else if (rm && !lm) {
+          mergedMonths[k] = {
+            ...rm,
+            fixedCharges: mergeFixedChargesForMonth([], rm.fixedCharges, deletedIds),
+            expenses: mergeCollectionById([], rm.expenses, deletedIds)
+          };
+        } else {
+          const pickLocalInc = Number(lm.incomeUpdatedAt || 0) >= Number(rm.incomeUpdatedAt || 0);
+          mergedMonths[k] = {
+            key: k,
+            income: pickLocalInc ? lm.income : rm.income,
+            incomeUpdatedAt: Math.max(Number(lm.incomeUpdatedAt || 0), Number(rm.incomeUpdatedAt || 0)),
+            fixedCharges: mergeFixedChargesForMonth(lm.fixedCharges, rm.fixedCharges, deletedIds),
+            expenses: mergeCollectionById(lm.expenses, rm.expenses, deletedIds)
+          };
+        }
+      }
+
+      const merged = {
+        app: "yen",
+        version: 2,
+        initialSavings: useLocalInit ? L.initialSavings : R.initialSavings,
+        initialSavingsUpdatedAt: Math.max(L.initialSavingsUpdatedAt, R.initialSavingsUpdatedAt),
+        recurringIncome: useLocalRecInc ? L.recurringIncome : R.recurringIncome,
+        recurringIncomeUpdatedAt: Math.max(L.recurringIncomeUpdatedAt, R.recurringIncomeUpdatedAt),
+        recurringFixed: mergeCollectionById(L.recurringFixed, R.recurringFixed, deletedIds),
+        categoryBudgets: useLocalBudgets ? { ...L.categoryBudgets } : { ...R.categoryBudgets },
+        categoryBudgetsUpdatedAt: Math.max(L.categoryBudgetsUpdatedAt, R.categoryBudgetsUpdatedAt),
+        savingsPockets: mergedPockets,
+        gifts: mergeCollectionById(L.gifts, R.gifts, deletedIds),
+        months: mergedMonths,
+        deletedIds
+      };
+
+      ensureCalendarMonths(merged);
+      return merged;
+    }
+
+    /* ==========================================================================
+       PERSISTANCE LOCALE & SYNCHRONISATION GITHUB GIST NON DESTRUCTIVE
+       ========================================================================== */
+    let state = loadLocalState();
+    let activeTab = "current"; // gifts | savings | current | history | settings
+    let viewingArchivedMonthKey = null;
+
+    let syncConfig = loadSyncConfig();
+    let syncInProgress = false;
+    let syncStatusMsg = "";
+    let syncStatusType = ""; // "" | "ok" | "err"
+    let autoSyncTimer = null;
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const s = raw ? normalizeState(JSON.parse(raw)) : createBlankState();
+        ensureCalendarMonths(s);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+        return s;
+      } catch (e) {
+        return createBlankState();
+      }
+    }
+
+    function saveState(triggerCloud = true) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (triggerCloud && syncConfig.token) {
+        scheduleAutoSync();
+      }
+    }
+
+    function markDeleted(id) {
+      if (!id) return;
+      state.deletedIds[id] = Date.now();
+    }
+
+    function loadSyncConfig() {
+      try {
+        const raw = localStorage.getItem(SYNC_CONFIG_KEY);
+        if (!raw) return { token: "", gistId: "", lastSync: 0 };
+        const parsed = JSON.parse(raw);
+        return {
+          token: String(parsed.token || "").trim(),
+          gistId: String(parsed.gistId || "").trim(),
+          lastSync: Number(parsed.lastSync || 0)
+        };
+      } catch (e) {
+        return { token: "", gistId: "", lastSync: 0 };
+      }
+    }
+
+    function saveSyncConfig() {
+      localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
+    }
+
+    function scheduleAutoSync() {
+      clearTimeout(autoSyncTimer);
+      autoSyncTimer = setTimeout(() => {
+        syncWithGitHub({ silent: true });
+      }, 1100);
+    }
+
+    async function ghFetch(url, token, options = {}) {
+      const headers = Object.assign({
+        "Accept": "application/vnd.github+json",
+        "Authorization": `Bearer ${token}`
+      }, options.headers || {});
+      if (options.body) headers["Content-Type"] = "application/json";
+      return fetch(url, { ...options, headers, cache: "no-store" });
+    }
+
+    async function findOrCreateYenGist(token) {
+      if (syncConfig.gistId) {
+        const check = await ghFetch(`https://api.github.com/gists/${syncConfig.gistId}?t=${Date.now()}`, token);
+        if (check.ok) return await check.json();
+      }
+
+      // Recherche d'un Gist existant contenant yen-data.json
+      const listRes = await ghFetch(`https://api.github.com/gists?per_page=60&t=${Date.now()}`, token);
+      if (!listRes.ok) {
+        throw new Error("Clé GitHub invalide ou permission 'gist' manquante.");
+      }
+      const gists = await listRes.json();
+      const found = Array.isArray(gists) ? gists.find(g => g && g.files && g.files[GIST_FILENAME]) : null;
+      if (found) {
+        const fullRes = await ghFetch(`https://api.github.com/gists/${found.id}?t=${Date.now()}`, token);
+        if (fullRes.ok) return await fullRes.json();
+      }
+
+      // Création d'un nouveau Gist privé
+      const createRes = await ghFetch("https://api.github.com/gists", token, {
+        method: "POST",
+        body: JSON.stringify({
+          description: "yen — sauvegarde budget privée",
+          public: false,
+          files: {
+            [GIST_FILENAME]: {
+              content: JSON.stringify(state, null, 2)
+            }
+          }
+        })
+      });
+      if (!createRes.ok) {
+        throw new Error("Impossible de créer le Gist privé sur GitHub.");
+      }
+      return await createRes.json();
+    }
+
+    async function syncWithGitHub({ silent = false, customToken = null } = {}) {
+      const token = (customToken !== null ? customToken : syncConfig.token).trim();
+      if (!token || syncInProgress) return;
+
+      syncInProgress = true;
+      if (!silent) {
+        syncStatusMsg = "Synchronisation en cours…";
+        syncStatusType = "";
+        if (activeTab === "settings") render();
+      }
+
+      try {
+        const gist = await findOrCreateYenGist(token);
+        syncConfig.token = token;
+        syncConfig.gistId = gist.id;
+
+        let remoteState = null;
+        const fileObj = gist.files && gist.files[GIST_FILENAME];
+        if (fileObj && fileObj.content) {
+          try {
+            remoteState = JSON.parse(fileObj.content);
+          } catch (_) {
+            remoteState = null;
+          }
+        }
+
+        // Fusion non destructive (les ajouts locaux et distants s'additionnent)
+        if (remoteState) {
+          state = mergeStates(state, remoteState);
+        }
+
+        // Sauvegarde locale immédiate
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+        // Envoi de l'état fusionné vers le Gist
+        const patchRes = await ghFetch(`https://api.github.com/gists/${gist.id}`, token, {
+          method: "PATCH",
+          body: JSON.stringify({
+            files: {
+              [GIST_FILENAME]: {
+                content: JSON.stringify(state, null, 2)
+              }
+            }
+          })
+        });
+
+        if (!patchRes.ok) {
+          throw new Error("Échec de la mise à jour du Gist.");
+        }
+
+        syncConfig.lastSync = Date.now();
+        saveSyncConfig();
+        syncStatusMsg = "Synchronisé (fusion non destructive active)";
+        syncStatusType = "ok";
+        if (!silent) showToast("Synchronisation réussie");
+        render();
+      } catch (err) {
+        syncStatusMsg = err.message || "Erreur de synchronisation GitHub.";
+        syncStatusType = "err";
+        if (!silent) showToast("Erreur de synchronisation");
+        if (activeTab === "settings") render();
+      } finally {
+        syncInProgress = false;
+      }
+    }
+
+    /* ==========================================================================
+       CALCULS MÉTIER
+       ========================================================================== */
+    function computeMonthStats(monthObj) {
+      if (!monthObj) {
+        return { income: 0, fixedTotal: 0, varTotal: 0, spentTotal: 0, remaining: 0, freePct: 0, byCat: {} };
+      }
+      const income = toYenInt(monthObj.income);
+      const fixedTotal = monthObj.fixedCharges.reduce((s, c) => s + toYenInt(c.amount), 0);
+      const varTotal = monthObj.expenses.reduce((s, e) => s + toYenInt(e.amount), 0);
+      const spentTotal = fixedTotal + varTotal;
+      const remaining = income - spentTotal;
+      const freePct = income > 0 ? Math.round((remaining / income) * 100) : 0;
+
+      const byCat = {};
+      for (const c of CATEGORIES) {
+        byCat[c.id] = { fixed: 0, variable: 0, total: 0, count: 0 };
+      }
+      for (const fc of monthObj.fixedCharges) {
+        const cid = CAT_MAP[fc.category] ? fc.category : "logement";
+        byCat[cid].fixed += toYenInt(fc.amount);
+        byCat[cid].total += toYenInt(fc.amount);
+        byCat[cid].count += 1;
+      }
+      for (const ex of monthObj.expenses) {
+        const cid = CAT_MAP[ex.category] ? ex.category : "alimentation";
+        byCat[cid].variable += toYenInt(ex.amount);
+        byCat[cid].total += toYenInt(ex.amount);
+        byCat[cid].count += 1;
+      }
+
+      return { income, fixedTotal, varTotal, spentTotal, remaining, freePct, byCat };
+    }
+
+    function getPastMonthKeys() {
+      const currentKey = getRealCurrentMonthKey();
+      return Object.keys(state.months)
+        .filter(k => k < currentKey)
+        .sort((a, b) => b.localeCompare(a));
+    }
+
+    function computeSavingsSummary() {
+      const pastKeys = getPastMonthKeys();
+      let pastAccumulated = 0;
+      for (const k of pastKeys) {
+        const st = computeMonthStats(state.months[k]);
+        pastAccumulated += st.remaining;
+      }
+      const initial = toYenInt(state.initialSavings);
+      const totalSavings = initial + pastAccumulated;
+      return { initial, pastAccumulated, totalSavings, pastCount: pastKeys.length };
+    }
+
+    function computeGiftsSummary() {
+      let totalIn = 0;
+      let totalOut = 0;
+      for (const g of state.gifts) {
+        if (g.type === "out") totalOut += toYenInt(g.amount);
+        else totalIn += toYenInt(g.amount);
+      }
+      return { totalIn, totalOut, balance: totalIn - totalOut };
+    }
+
+    /* ==========================================================================
+       COMPOSANTS VISUELS PARTAGÉS (EN-TÊTE "yen" & FRISE CONTINUE)
+       ========================================================================== */
+    function renderHeader(title) {
+      return `
+        <header class="page-header">
+          <div class="header-titles">
+            <div class="app-eyebrow">yen</div>
+            <h1 class="page-title">${escapeHtml(title)}</h1>
+          </div>
+        </header>
+      `;
+    }
+
+    function renderContinuousFrieze(stats, mini = false) {
+      const activeCats = CATEGORIES.filter(c => stats.byCat[c.id]?.total > 0);
+      if (stats.spentTotal <= 0 || activeCats.length === 0) {
+        return `<div class="frieze-track ${mini ? "mini" : ""}"></div>`;
+      }
+      const segments = activeCats.map(c => {
+        const val = stats.byCat[c.id].total;
+        const pct = (val / stats.spentTotal) * 100;
+        return `<div class="frieze-segment" style="width:${pct.toFixed(4)}%;background:${c.color};" title="${escapeHtml(c.name)} : ${fmtYen(val)}"></div>`;
+      }).join("");
+      return `<div class="frieze-track ${mini ? "mini" : ""}">${segments}</div>`;
+    }
+
+    /* ==========================================================================
+       VUE MOIS (MOIS EN COURS OU DÉTAIL D'UN MOIS PRÉCÉDENT)
+       ========================================================================== */
+    function renderMonthEpisodeView(monthKey, isArchived = false) {
+      const monthObj = state.months[monthKey];
+      if (!monthObj) return "";
+      const stats = computeMonthStats(monthObj);
+
+      let badgeClass = "neutral";
+      let badgeText = "0 % libre";
+      if (stats.income > 0) {
+        if (stats.remaining >= 0) {
+          badgeClass = "";
+          badgeText = `${Math.max(0, stats.freePct)} % libre`;
+        } else {
+          badgeClass = "negative";
+          badgeText = "Dépassement";
+        }
+      } else if (stats.remaining < 0) {
+        badgeClass = "negative";
+        badgeText = "Solde négatif";
+      }
+
+      const activeCats = CATEGORIES.filter(c => stats.byCat[c.id].total > 0);
+      const legendHtml = activeCats.length > 0
+        ? `<div class="frieze-legend">
+            ${activeCats.map(c => {
+              const val = stats.byCat[c.id].total;
+              const pct = Math.round((val / stats.spentTotal) * 100);
+              return `
+                <div class="legend-item">
+                  <span class="legend-dot" style="background:${c.color}"></span>
+                  <span>${escapeHtml(c.name)}</span>
+                  <span class="legend-val">${fmtYen(val)}</span>
+                  <span>(${pct} %)</span>
+                </div>
+              `;
+            }).join("")}
+          </div>`
+        : `<div class="empty-hint">Aucune dépense enregistrée sur ce mois.</div>`;
+
+      const renderCatGroup = (groupName) => {
+        const cats = CATEGORIES.filter(c => c.group === groupName);
+        return `
+          <div class="section-group-label">${groupName}</div>
+          <div class="card" style="padding:14px 18px;">
+            <div class="cat-list">
+              ${cats.map(c => {
+                const st = stats.byCat[c.id];
+                const target = toYenInt(state.categoryBudgets[c.id] || 0);
+                const hasTarget = target > 0;
+                const pctTarget = hasTarget ? Math.min(100, Math.round((st.total / target) * 100)) : 0;
+                const overTarget = hasTarget && st.total > target;
+                return `
+                  <div class="cat-row" data-action="quick-cat-expense" data-month="${monthKey}" data-cat="${c.id}">
+                    <div class="cat-icon" style="background:${c.bg};">${c.emoji}</div>
+                    <div class="cat-main">
+                      <div class="cat-top-line">
+                        <span class="cat-name">${escapeHtml(c.name)}</span>
+                        <span class="cat-amount">${fmtYen(st.total)}</span>
+                      </div>
+                      <div class="cat-meta">
+                        <span>${st.count > 0 ? `${st.count} opération${st.count > 1 ? "s" : ""}` : "Aucune opération"}</span>
+                        ${hasTarget ? `<span style="${overTarget ? "color:var(--red-text);font-weight:600;" : ""}">Cible ${fmtYen(target)}</span>` : ""}
+                      </div>
+                      ${hasTarget ? `
+                        <div class="target-bar-track">
+                          <div class="target-bar-fill" style="width:${pctTarget}%;background:${overTarget ? "var(--red)" : c.color};"></div>
+                        </div>
+                      ` : ""}
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      };
+
+      const sortedExpenses = [...monthObj.expenses].sort((a, b) => {
+        const cmp = String(b.date || "").localeCompare(String(a.date || ""));
+        return cmp !== 0 ? cmp : Number(b.updatedAt || 0) - Number(a.updatedAt || 0);
+      });
+
+      const expensesHtml = sortedExpenses.length > 0
+        ? `<div class="tx-list">
+            ${sortedExpenses.map(ex => {
+              const cat = CAT_MAP[ex.category] || CATEGORIES[1];
+              return `
+                <div class="tx-row" data-action="edit-expense" data-month="${monthKey}" data-id="${ex.id}">
+                  <div class="cat-icon" style="background:${cat.bg};width:34px;height:34px;font-size:16px;border-radius:10px;">${cat.emoji}</div>
+                  <div class="tx-info">
+                    <div class="tx-title">${escapeHtml(ex.label)}</div>
+                    <div class="tx-sub">${escapeHtml(cat.name)} · ${formatShortDate(ex.date)}</div>
+                  </div>
+                  <div class="tx-amount">-${fmtYen(ex.amount)}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>`
+        : `<div class="empty-hint" style="margin-top:2px;">Aucune dépense variable pour le moment.</div>`;
+
+      return `
+        ${renderHeader(formatMonthTitle(monthKey))}
+        ${isArchived ? `<button class="back-strip" data-action="back-to-history">← Retour aux mois précédents</button>` : ""}
+
+        <!-- Carte Héro Solde -->
+        <section class="card">
+          <div class="hero-top">
+            <span class="hero-label">${isArchived ? "Bilan du mois" : "Reste disponible"}</span>
+            <span class="pill-badge ${badgeClass}">${badgeText}</span>
+          </div>
+          <div class="hero-amount ${stats.remaining < 0 ? "negative" : ""}">${fmtYen(stats.remaining)}</div>
+
+          <div class="stats-grid">
+            <button class="stat-tile" data-action="open-income" data-month="${monthKey}">
+              <div class="stat-tile-label"><span>Revenu</span><span>✎</span></div>
+              <div class="stat-tile-value">${fmtYen(stats.income)}</div>
+            </button>
+            <button class="stat-tile" data-action="open-fixed" data-month="${monthKey}">
+              <div class="stat-tile-label"><span>Charges fixes (${monthObj.fixedCharges.length})</span></div>
+              <div class="stat-tile-value">${fmtYen(stats.fixedTotal)}</div>
+            </button>
+            <button class="stat-tile" data-action="open-add-expense" data-month="${monthKey}">
+              <div class="stat-tile-label"><span>Variables</span><span>+</span></div>
+              <div class="stat-tile-value">${fmtYen(stats.varTotal)}</div>
+            </button>
+          </div>
+        </section>
+
+        <!-- Frise budgétaire continue par catégorie -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Frise par catégorie</h2>
+            <span class="card-subtitle">${fmtYen(stats.spentTotal)} dépensés</span>
+          </div>
+          ${renderContinuousFrieze(stats, false)}
+          ${legendHtml}
+        </section>
+
+        ${renderCatGroup("Essentiels")}
+        ${renderCatGroup("Plaisirs")}
+
+        <!-- Dépenses variables du mois -->
+        <div class="section-group-label">Dépenses variables (${sortedExpenses.length})</div>
+        <section class="card" style="padding:16px 18px;">
+          ${expensesHtml}
+        </section>
+      `;
+    }
+
+    /* ==========================================================================
+       ONGLET 1 : CADEAUX (CAGNOTTE 100 % ISOLÉE)
+       ========================================================================== */
+    function renderGiftsTab() {
+      const sum = computeGiftsSummary();
+      const sorted = [...state.gifts].sort((a, b) => {
+        const cmp = String(b.date || "").localeCompare(String(a.date || ""));
+        return cmp !== 0 ? cmp : Number(b.updatedAt || 0) - Number(a.updatedAt || 0);
+      });
+
+      return `
+        ${renderHeader("Cadeaux")}
+
+        <section class="card">
+          <div class="hero-top">
+            <span class="hero-label">Cagnotte disponible</span>
+            <span class="pill-badge ${sum.balance < 0 ? "negative" : "neutral"}">Isolée du budget</span>
+          </div>
+          <div class="hero-amount ${sum.balance < 0 ? "negative" : ""}">${fmtYen(sum.balance)}</div>
+
+          <div class="stats-grid two-cols" style="margin-bottom:12px;">
+            <div class="stat-tile static">
+              <div class="stat-tile-label">Total crédité</div>
+              <div class="stat-tile-value">${fmtYen(sum.totalIn)}</div>
+            </div>
+            <div class="stat-tile static">
+              <div class="stat-tile-label">Total offert</div>
+              <div class="stat-tile-value">${fmtYen(sum.totalOut)}</div>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" style="flex:1;" data-action="open-gift-modal" data-gtype="in">+ Créditer</button>
+            <button class="btn btn-subtle" style="flex:1;" data-action="open-gift-modal" data-gtype="out">- Offrir un cadeau</button>
+          </div>
+        </section>
+
+        <div class="section-group-label">Historique cadeaux (${sorted.length})</div>
+        <section class="card" style="padding:16px 18px;">
+          ${sorted.length > 0 ? `
+            <div class="tx-list">
+              ${sorted.map(g => `
+                <div class="tx-row" data-action="edit-gift" data-id="${g.id}">
+                  <div class="cat-icon" style="background:${g.type === "in" ? "var(--green-bg)" : "var(--surface-pill)"};width:34px;height:34px;font-size:16px;border-radius:10px;">
+                    ${g.type === "in" ? "✨" : "🎁"}
+                  </div>
+                  <div class="tx-info">
+                    <div class="tx-title">${escapeHtml(g.label)}</div>
+                    <div class="tx-sub">${g.type === "in" ? "Entrée cagnotte" : "Cadeau offert"} · ${formatShortDate(g.date)}</div>
+                  </div>
+                  <div class="tx-amount ${g.type === "in" ? "positive" : ""}">
+                    ${g.type === "in" ? "+" : "-"}${fmtYen(g.amount)}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          ` : `<div class="empty-hint" style="margin-top:2px;">Aucun mouvement dans la cagnotte cadeaux.</div>`}
+        </section>
+      `;
+    }
+
+    /* ==========================================================================
+       ONGLET 2 : ÉPARGNE (CUMUL NON DÉDUCTIF & POCHES EN %)
+       ========================================================================== */
+    function renderSavingsTab() {
+      const sav = computeSavingsSummary();
+      const totalPct = state.savingsPockets.reduce((s, p) => s + toYenInt(p.percent), 0);
+
+      const friezeSegments = state.savingsPockets
+        .filter(p => p.percent > 0)
+        .map((p, i) => {
+          const w = totalPct > 0 ? (p.percent / Math.max(100, totalPct)) * 100 : 0;
+          const col = p.color || POCKET_COLORS[i % POCKET_COLORS.length];
+          return `<div class="frieze-segment" style="width:${w.toFixed(3)}%;background:${col};"></div>`;
+        }).join("");
+
+      return `
+        ${renderHeader("Épargne")}
+
+        <section class="card">
+          <div class="hero-top">
+            <span class="hero-label">Épargne cumulée</span>
+            <span class="pill-badge ${sav.totalSavings < 0 ? "negative" : ""}">Non déductive</span>
+          </div>
+          <div class="hero-amount ${sav.totalSavings < 0 ? "negative" : ""}">${fmtYen(sav.totalSavings)}</div>
+
+          <div class="stats-grid two-cols">
+            <div class="stat-tile static">
+              <div class="stat-tile-label">Épargne initiale</div>
+              <div class="stat-tile-value">${fmtYen(sav.initial)}</div>
+            </div>
+            <div class="stat-tile static">
+              <div class="stat-tile-label">Mois écoulés (${sav.pastCount})</div>
+              <div class="stat-tile-value">${fmtYen(sav.pastAccumulated, true)}</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Répartition par poches</h2>
+            <span class="pill-badge ${totalPct === 100 ? "" : "negative"}">${totalPct} %</span>
+          </div>
+
+          <div class="frieze-track" style="margin-bottom:14px;">${friezeSegments}</div>
+
+          <div class="tx-list">
+            ${state.savingsPockets.map((p, idx) => {
+              const col = p.color || POCKET_COLORS[idx % POCKET_COLORS.length];
+              const amountYen = Math.round((sav.totalSavings * toYenInt(p.percent)) / 100);
+              return `
+                <div class="tx-row" data-action="edit-pocket" data-id="${p.id}">
+                  <span class="legend-dot" style="width:11px;height:11px;background:${col};"></span>
+                  <div class="tx-info">
+                    <div class="tx-title">${escapeHtml(p.name)}</div>
+                    <div class="tx-sub">${toYenInt(p.percent)} % du cumul</div>
+                  </div>
+                  <div class="tx-amount">${fmtYen(amountYen)}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <div style="margin-top:14px;">
+            <button class="btn btn-subtle btn-sm btn-full" data-action="add-pocket">+ Ajouter une poche</button>
+          </div>
+        </section>
+      `;
+    }
+
+    /* ==========================================================================
+       ONGLET 4 : MOIS PRÉCÉDENTS
+       ========================================================================== */
+    function renderHistoryTab() {
+      if (viewingArchivedMonthKey && state.months[viewingArchivedMonthKey]) {
+        return renderMonthEpisodeView(viewingArchivedMonthKey, true);
+      }
+      viewingArchivedMonthKey = null;
+
+      const pastKeys = getPastMonthKeys();
+
+      return `
+        ${renderHeader("Mois précédents")}
+
+        ${pastKeys.length > 0 ? pastKeys.map(k => {
+          const m = state.months[k];
+          const st = computeMonthStats(m);
+          return `
+            <section class="card month-card" data-action="open-archived-month" data-month="${k}">
+              <div class="month-card-top">
+                <span class="month-card-title">${escapeHtml(formatMonthTitle(k))}</span>
+                <span class="pill-badge ${st.remaining < 0 ? "negative" : ""}">${fmtYen(st.remaining, true)}</span>
+              </div>
+              ${renderContinuousFrieze(st, true)}
+              <div class="month-card-meta">
+                <span>Revenu ${fmtYen(st.income)}</span>
+                <span>Dépensé ${fmtYen(st.spentTotal)}</span>
+              </div>
+            </section>
+          `;
+        }).join("") : `
+          <section class="card">
+            <div class="card-title" style="margin-bottom:6px;">Aucun mois archivé</div>
+            <div class="card-subtitle" style="line-height:1.45;">
+              Les mois écoulés s'archivent automatiquement ici au changement de mois calendaire. Tu peux aussi ajouter un ancien mois depuis l'onglet Réglages.
+            </div>
+          </section>
+        `}
+      `;
+    }
+
+    /* ==========================================================================
+       ONGLET 5 : RÉGLAGES
+       (Épargne initiale, Ajouter un ancien mois, Modèle récurrent, JSON, et GitHub TOUT EN BAS)
+       ========================================================================== */
+    function renderSettingsTab() {
+      const realCurrent = getRealCurrentMonthKey();
+      const [curY, curM] = realCurrent.split("-").map(Number);
+      let defPastY = curY;
+      let defPastM = curM - 1;
+      if (defPastM < 1) { defPastM = 12; defPastY -= 1; }
+
+      const lastSyncStr = syncConfig.lastSync
+        ? new Date(syncConfig.lastSync).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+        : "";
+
+      return `
+        ${renderHeader("Réglages")}
+
+        <!-- 1. Épargne initiale -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Épargne initiale</h2>
+            <span class="card-subtitle">${fmtYen(state.initialSavings)}</span>
+          </div>
+          <form id="form-initial-savings" class="form-inline">
+            <input type="number" inputmode="numeric" class="input" id="input-initial-savings" placeholder="0" value="${state.initialSavings || ""}" />
+            <button type="submit" class="btn btn-primary" style="flex-shrink:0;">Enregistrer</button>
+          </form>
+        </section>
+
+        <!-- 2. Ajouter un ancien mois -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Ajouter un ancien mois</h2>
+          </div>
+          <form id="form-add-past-month">
+            <div class="form-inline" style="margin-bottom:10px;">
+              <select class="select" id="past-month-m" style="flex:1.3;">
+                ${MONTHS_FR.map((name, idx) => `
+                  <option value="${idx + 1}" ${idx + 1 === defPastM ? "selected" : ""}>${name}</option>
+                `).join("")}
+              </select>
+              <input type="number" inputmode="numeric" class="input" id="past-month-y" value="${defPastY}" min="2000" max="2100" style="flex:0.9;" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Revenu de ce mois (¥)</label>
+              <input type="number" inputmode="numeric" class="input" id="past-month-income" placeholder="0" value="${state.recurringIncome || ""}" />
+            </div>
+            <label class="checkbox-row" style="margin-top:4px;">
+              <input type="checkbox" id="past-month-copy-fixed" checked />
+              <span class="checkbox-text">
+                Inclure mes charges fixes récurrentes (${state.recurringFixed.length})
+              </span>
+            </label>
+            <button type="submit" class="btn btn-subtle btn-full">+ Créer dans Mois précédents</button>
+          </form>
+        </section>
+
+        <!-- 3. Budgets cibles & Modèle récurrent -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Budget & Catégories</h2>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-subtle" style="flex:1;" data-action="open-category-budgets">Budgets cibles optionnels</button>
+            <button class="btn btn-subtle" style="flex:1;" data-action="open-recurring-template">Modèle récurrent</button>
+          </div>
+        </section>
+
+        <!-- 4. Sauvegarde & Fichier JSON (dont import des données d'exemple séparées) -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Données (JSON)</h2>
+          </div>
+          <div class="btn-row" style="margin-bottom:10px;">
+            <button class="btn btn-subtle" style="flex:1;" data-action="export-json">Exporter JSON</button>
+            <button class="btn btn-subtle" style="flex:1;" data-action="trigger-import-json">Importer JSON</button>
+          </div>
+          <button class="btn btn-danger-soft btn-sm btn-full" data-action="reset-all">Réinitialiser à 0 ¥</button>
+        </section>
+
+        <!-- 5. Synchronisation GitHub (placée tout en bas, simplifiée et non destructive) -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Synchronisation GitHub</h2>
+            ${syncConfig.token ? `<span class="pill-badge">Actif</span>` : `<span class="pill-badge neutral">Hors-ligne</span>`}
+          </div>
+          <div class="card-subtitle" style="margin-bottom:12px;line-height:1.4;">
+            Synchronisation automatique non destructive via Gist privé : les données de tes appareils s'additionnent sans s'écraser.
+          </div>
+
+          <form id="form-github-sync">
+            <div class="form-group">
+              <input
+                type="password"
+                class="input"
+                id="input-gh-token"
+                placeholder="Clé GitHub (ghp_...)"
+                value="${escapeHtml(syncConfig.token)}"
+                autocomplete="off"
+              />
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary" style="flex:1;" ${syncInProgress ? "disabled" : ""}>
+                ${syncInProgress ? "Synchronisation…" : "Synchroniser"}
+              </button>
+              ${syncConfig.token ? `<button type="button" class="btn btn-subtle" data-action="disconnect-github">Déconnecter</button>` : ""}
+            </div>
+          </form>
+
+          ${(syncStatusMsg || lastSyncStr) ? `
+            <div class="sync-status ${syncStatusType}">
+              ${escapeHtml(syncStatusMsg || `Dernière synchro : ${lastSyncStr}`)}
+            </div>
+          ` : ""}
+        </section>
+      `;
+    }
+
+    /* ==========================================================================
+       RENDU PRINCIPAL
+       ========================================================================== */
+    function render() {
+      ensureCalendarMonths(state);
+      const container = document.getElementById("app-view");
+      const fab = document.getElementById("fab-add");
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === activeTab);
+      });
+
+      const currentMonthKey = getRealCurrentMonthKey();
+
+      if (activeTab === "current") {
+        container.innerHTML = renderMonthEpisodeView(currentMonthKey, false);
+        fab.classList.remove("hidden");
+        fab.dataset.month = currentMonthKey;
+      } else if (activeTab === "gifts") {
+        container.innerHTML = renderGiftsTab();
+        fab.classList.add("hidden");
+      } else if (activeTab === "savings") {
+        container.innerHTML = renderSavingsTab();
+        fab.classList.add("hidden");
+      } else if (activeTab === "history") {
+        container.innerHTML = renderHistoryTab();
+        if (viewingArchivedMonthKey && state.months[viewingArchivedMonthKey]) {
+          fab.classList.remove("hidden");
+          fab.dataset.month = viewingArchivedMonthKey;
+        } else {
+          fab.classList.add("hidden");
+        }
+      } else if (activeTab === "settings") {
+        container.innerHTML = renderSettingsTab();
+        fab.classList.add("hidden");
+        bindSettingsForms();
+      }
+    }
+
+    /* ==========================================================================
+       MODALES D'ÉDITION
+       ========================================================================== */
+    const modalBackdrop = document.getElementById("modal-backdrop");
+    const modalContent = document.getElementById("modal-content");
+
+    function openModal(html) {
+      modalContent.innerHTML = html;
+      modalBackdrop.classList.add("open");
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+      modalContent.innerHTML = "";
+    }
+
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    /* --- Modale Revenu --- */
+    function openIncomeModal(monthKey) {
+      const monthObj = state.months[monthKey];
+      if (!monthObj) return;
+      const isPast = monthKey < getRealCurrentMonthKey();
+
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">Revenu · ${escapeHtml(formatMonthTitle(monthKey))}</h3>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <form id="modal-income-form">
+          <div class="form-group">
+            <label class="form-label">Montant mensuel (¥)</label>
+            <input type="number" inputmode="numeric" class="input" id="m-income-val" value="${monthObj.income || ""}" placeholder="0" autofocus required />
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="m-income-only-this" ${isPast ? "checked" : ""} />
+            <span class="checkbox-text">
+              Seulement ce mois-ci
+              <span class="checkbox-hint">Par défaut (décoché), s'applique à ce mois et aux mois suivants.</span>
+            </span>
+          </label>
+          <button type="submit" class="btn btn-primary btn-full">Enregistrer</button>
+        </form>
+      `);
+
+      document.getElementById("modal-income-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const amount = Math.max(0, toYenInt(document.getElementById("m-income-val").value));
+        const onlyThis = document.getElementById("m-income-only-this").checked;
+        const now = Date.now();
+
+        monthObj.income = amount;
+        monthObj.incomeUpdatedAt = now;
+
+        if (!onlyThis) {
+          state.recurringIncome = amount;
+          state.recurringIncomeUpdatedAt = now;
+          for (const [k, m] of Object.entries(state.months)) {
+            if (k > monthKey) {
+              m.income = amount;
+              m.incomeUpdatedAt = now;
+            }
+          }
+        }
+
+        saveState();
+        closeModal();
+        render();
+      });
+    }
+
+    /* --- Modale Charges Fixes --- */
+    function openFixedChargesModal(monthKey) {
+      const monthObj = state.months[monthKey];
+      if (!monthObj) return;
+      const isPast = monthKey < getRealCurrentMonthKey();
+
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">Charges fixes · ${escapeHtml(formatMonthTitle(monthKey))}</h3>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+
+        ${monthObj.fixedCharges.length > 0 ? `
+          <div class="tx-list" style="margin-bottom:16px;">
+            ${monthObj.fixedCharges.map(fc => {
+              const cat = CAT_MAP[fc.category] || CATEGORIES[0];
+              return `
+                <div class="tx-row" style="cursor:default;">
+                  <div class="cat-icon" style="background:${cat.bg};width:32px;height:32px;font-size:15px;border-radius:9px;">${cat.emoji}</div>
+                  <div class="tx-info">
+                    <div class="tx-title">${escapeHtml(fc.name)}</div>
+                    <div class="tx-sub">${escapeHtml(cat.name)}</div>
+                  </div>
+                  <div class="tx-amount" style="margin-right:6px;">${fmtYen(fc.amount)}</div>
+                  <button type="button" class="btn btn-danger-soft btn-sm" data-del-fixed="${fc.id}">✕</button>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        ` : `<div class="empty-hint" style="margin-top:0;margin-bottom:14px;">Aucune charge fixe sur ce mois.</div>`}
+
+        <form id="modal-add-fixed-form" style="border-top:1px solid var(--border);padding-top:14px;">
+          <div class="form-label" style="font-weight:650;color:var(--text);margin-bottom:10px;">Ajouter une charge fixe</div>
+          <div class="form-group">
+            <input type="text" class="input" id="m-fixed-name" placeholder="Ex. Loyer, Électricité, Abonnement…" required />
+          </div>
+          <div class="form-inline" style="margin-bottom:10px;">
+            <input type="number" inputmode="numeric" class="input" id="m-fixed-amount" placeholder="Montant (¥)" required style="flex:1;" />
+            <select class="select" id="m-fixed-cat" style="flex:1.1;">
+              ${CATEGORIES.map(c => `<option value="${c.id}">${c.emoji} ${escapeHtml(c.name)}</option>`).join("")}
+            </select>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="m-fixed-only-this" ${isPast ? "checked" : ""} />
+            <span class="checkbox-text">
+              Seulement ce mois-ci
+              <span class="checkbox-hint">Par défaut (décoché), s'applique à ce mois et aux suivants.</span>
+            </span>
+          </label>
+          <button type="submit" class="btn btn-primary btn-full">+ Ajouter la charge fixe</button>
+        </form>
+      `);
+
+      modalContent.querySelectorAll("[data-del-fixed]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const fcId = btn.dataset.delFixed;
+          const target = monthObj.fixedCharges.find(x => x.id === fcId);
+          if (!target) return;
+          const onlyThis = isPast || confirm("Supprimer uniquement sur ce mois-ci ?\n\nOK = Seulement ce mois-ci\nAnnuler = Supprimer aussi des mois suivants");
+
+          markDeleted(target.id);
+          monthObj.fixedCharges = monthObj.fixedCharges.filter(x => x.id !== fcId);
+
+          if (!onlyThis && target.sourceRecurringId) {
+            markDeleted(target.sourceRecurringId);
+            state.recurringFixed = state.recurringFixed.filter(r => r.id !== target.sourceRecurringId);
+            for (const [k, m] of Object.entries(state.months)) {
+              if (k > monthKey) {
+                m.fixedCharges.forEach(c => {
+                  if (c.sourceRecurringId === target.sourceRecurringId) markDeleted(c.id);
+                });
+                m.fixedCharges = m.fixedCharges.filter(c => c.sourceRecurringId !== target.sourceRecurringId);
+              }
+            }
+          }
+          saveState();
+          openFixedChargesModal(monthKey);
+          render();
+        });
+      });
+
+      document.getElementById("modal-add-fixed-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("m-fixed-name").value.trim();
+        const amount = Math.max(0, toYenInt(document.getElementById("m-fixed-amount").value));
+        const category = document.getElementById("m-fixed-cat").value;
+        const onlyThis = document.getElementById("m-fixed-only-this").checked;
+        if (!name || amount <= 0) return;
+
+        const now = Date.now();
+        let recId = null;
+
+        if (!onlyThis) {
+          recId = uid("rf");
+          state.recurringFixed.push({ id: recId, name, amount, category, updatedAt: now });
+          for (const [k, m] of Object.entries(state.months)) {
+            if (k > monthKey) {
+              m.fixedCharges.push({
+                id: `fc_${k.replace("-", "")}_${recId}`,
+                sourceRecurringId: recId,
+                name,
+                amount,
+                category,
+                updatedAt: now
+              });
+            }
+          }
+        }
+
+        monthObj.fixedCharges.push({
+          id: recId ? `fc_${monthKey.replace("-", "")}_${recId}` : uid("fc"),
+          sourceRecurringId: recId,
+          name,
+          amount,
+          category,
+          updatedAt: now
+        });
+
+        saveState();
+        openFixedChargesModal(monthKey);
+        render();
+      });
+    }
+
+    /* --- Modale Ajout / Édition Dépense Variable --- */
+    function openExpenseModal(monthKey, preselectedCat = "alimentation", expenseId = null) {
+      const monthObj = state.months[monthKey];
+      if (!monthObj) return;
+      const existing = expenseId ? monthObj.expenses.find(e => e.id === expenseId) : null;
+
+      let selectedCat = existing ? existing.category : (CAT_MAP[preselectedCat] ? preselectedCat : "alimentation");
+      const today = getTodayISO();
+      const defaultDate = existing
+        ? existing.date
+        : (today.startsWith(monthKey) ? today : `${monthKey}-01`);
+
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">${existing ? "Modifier la dépense" : "Nouvelle dépense"}</h3>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <form id="modal-expense-form">
+          <div class="form-group">
+            <label class="form-label">Montant (¥)</label>
+            <input type="number" inputmode="numeric" class="input" id="m-exp-amount" value="${existing ? existing.amount : ""}" placeholder="0" required autofocus style="font-size:20px;font-weight:700;" />
+          </div>
+
+          <label class="form-label">Catégorie</label>
+          <div class="cat-picker-grid" id="m-cat-picker">
+            ${CATEGORIES.map(c => `
+              <div class="cat-pick-item ${c.id === selectedCat ? "selected" : ""}" data-pick-cat="${c.id}">
+                <span class="cat-pick-emoji">${c.emoji}</span>
+                <span class="cat-pick-name">${escapeHtml(c.name)}</span>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="form-inline" style="margin-bottom:14px;">
+            <div style="flex:1.3;">
+              <label class="form-label">Libellé (optionnel)</label>
+              <input type="text" class="input" id="m-exp-label" value="${existing ? escapeHtml(existing.label) : ""}" placeholder="Ex. Konbini, Ramen…" />
+            </div>
+            <div style="flex:1;">
+              <label class="form-label">Date</label>
+              <input type="date" class="input" id="m-exp-date" value="${defaultDate}" />
+            </div>
+          </div>
+
+          <div class="btn-row">
+            ${existing ? `<button type="button" class="btn btn-danger-soft" id="m-exp-delete">Supprimer</button>` : ""}
+            <button type="submit" class="btn btn-primary" style="flex:1;">${existing ? "Enregistrer" : "Ajouter"}</button>
+          </div>
+        </form>
+      `);
+
+      modalContent.querySelectorAll("[data-pick-cat]").forEach(el => {
+        el.addEventListener("click", () => {
+          selectedCat = el.dataset.pickCat;
+          modalContent.querySelectorAll("[data-pick-cat]").forEach(x => x.classList.toggle("selected", x.dataset.pickCat === selectedCat));
+        });
+      });
+
+      if (existing) {
+        document.getElementById("m-exp-delete").addEventListener("click", () => {
+          markDeleted(existing.id);
+          monthObj.expenses = monthObj.expenses.filter(x => x.id !== existing.id);
+          saveState();
+          closeModal();
+          render();
+        });
+      }
+
+      document.getElementById("modal-expense-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const amount = Math.max(0, toYenInt(document.getElementById("m-exp-amount").value));
+        if (amount <= 0) return;
+        const rawLabel = document.getElementById("m-exp-label").value.trim();
+        const label = rawLabel || CAT_MAP[selectedCat].name;
+        const date = document.getElementById("m-exp-date").value || defaultDate;
+        const now = Date.now();
+
+        if (existing) {
+          existing.amount = amount;
+          existing.category = selectedCat;
+          existing.label = label;
+          existing.date = date;
+          existing.updatedAt = now;
+        } else {
+          monthObj.expenses.push({
+            id: uid("ex"),
+            label,
+            amount,
+            category: selectedCat,
+            date,
+            updatedAt: now
+          });
+        }
+
+        saveState();
+        closeModal();
+        render();
+      });
+    }
+
+    /* --- Modale Cagnotte Cadeaux --- */
+    function openGiftModal(type = "in", giftId = null) {
+      const existing = giftId ? state.gifts.find(g => g.id === giftId) : null;
+      const gType = existing ? existing.type : type;
+
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">${existing ? "Modifier" : (gType === "in" ? "Créditer la cagnotte" : "Offrir un cadeau")}</h3>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <form id="modal-gift-form">
+          <div class="form-group">
+            <label class="form-label">Montant (¥)</label>
+            <input type="number" inputmode="numeric" class="input" id="m-gift-amount" value="${existing ? existing.amount : ""}" placeholder="0" required autofocus style="font-size:20px;font-weight:700;" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Description / Personne</label>
+            <input type="text" class="input" id="m-gift-label" value="${existing ? escapeHtml(existing.label) : ""}" placeholder="${gType === "in" ? "Ex. Épargne cadeaux" : "Ex. Anniversaire Marie"}" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date</label>
+            <input type="date" class="input" id="m-gift-date" value="${existing ? existing.date : getTodayISO()}" />
+          </div>
+          <div class="btn-row">
+            ${existing ? `<button type="button" class="btn btn-danger-soft" id="m-gift-del">Supprimer</button>` : ""}
+            <button type="submit" class="btn btn-primary" style="flex:1;">Enregistrer</button>
+          </div>
+        </form>
+      `);
+
+      if (existing) {
+        document.getElementById("m-gift-del").addEventListener("click", () => {
+          markDeleted(existing.id);
+          state.gifts = state.gifts.filter(x => x.id !== existing.id);
+          saveState();
+          closeModal();
+          render();
+        });
+      }
+
+      document.getElementById("modal-gift-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const amount = Math.max(0, toYenInt(document.getElementById("m-gift-amount").value));
+        const label = document.getElementById("m-gift-label").value.trim();
+        const date = document.getElementById("m-gift-date").value || getTodayISO();
+        if (amount <= 0 || !label) return;
+        const now = Date.now();
+
+        if (existing) {
+          existing.amount = amount;
+          existing.label = label;
+          existing.date = date;
+          existing.updatedAt = now;
+        } else {
+          state.gifts.push({ id: uid("g"), type: gType, label, amount, date, updatedAt: now });
+        }
+
+        saveState();
+        closeModal();
+        render();
+      });
+    }
+
+    /* --- Modale Poche d'Épargne --- */
+    function openPocketModal(pocketId = null) {
+      const existing = pocketId ? state.savingsPockets.find(p => p.id === pocketId) : null;
+      let chosenColor = existing ? (existing.color || POCKET_COLORS[0]) : POCKET_COLORS[state.savingsPockets.length % POCKET_COLORS.length];
+
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">${existing ? "Modifier la poche" : "Nouvelle poche d'épargne"}</h3>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <form id="modal-pocket-form">
+          <div class="form-group">
+            <label class="form-label">Nom de la poche</label>
+            <input type="text" class="input" id="m-pock-name" value="${existing ? escapeHtml(existing.name) : ""}" placeholder="Ex. Sécurité, Voyages, Projets…" required autofocus />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Part de l'épargne (%)</label>
+            <input type="number" inputmode="numeric" class="input" id="m-pock-pct" min="0" max="100" value="${existing ? existing.percent : ""}" placeholder="Ex. 30" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Couleur</label>
+            <div style="display:flex;gap:10px;padding:4px 0;" id="m-pock-colors">
+              ${POCKET_COLORS.map(c => `
+                <button type="button" data-col="${c}" style="width:28px;height:28px;border-radius:50%;background:${c};border:${c === chosenColor ? "3px solid #9CA3AF" : "2px solid transparent"};cursor:pointer;"></button>
+              `).join("")}
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top:14px;">
+            ${(existing && state.savingsPockets.length > 1) ? `<button type="button" class="btn btn-danger-soft" id="m-pock-del">Supprimer</button>` : ""}
+            <button type="submit" class="btn btn-primary" style="flex:1;">Enregistrer</button>
+          </div>
+        </form>
+      `);
+
+      modalContent.querySelectorAll("[data-col]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          chosenColor = btn.dataset.col;
+          modalContent.querySelectorAll("[data-col]").forEach(b => {
+            b.style.border = b.dataset.col === chosenColor ? "3px solid #9CA3AF" : "2px solid transparent";
+          });
+        });
+      });
+
+      const delBtn = document.getElementById("m-pock-del");
+      if (delBtn && existing) {
+        delBtn.addEventListener("click", () => {
+          markDeleted(existing.id);
+          state.savingsPockets = state.savingsPockets.filter(p => p.id !== existing.id);
+          saveState();
+          closeModal();
+          render();
+        });
+      }
+
+      document.getElementById("modal-pocket-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("m-pock-name").value.trim();
+        const percent = Math.max(0, Math.min(100, toYenInt(document.getElementById("m-pock-pct").value)));
+        if (!name) return;
+        const now = Date.now();
+
+        if (existing) {
+          existing.name = name;
+          existing.percent = percent;
+          existing.color = chosenColor;
+          existing.updatedAt = now;
+        } else {
+          state.savingsPockets.push({ id: uid("p"), name, percent, color: chosenColor, updatedAt: now });
+        }
+
+        saveState();
+        closeModal();
+        render();
+      });
+    }
+
+    /* --- Modale Budgets Cibles Optionnels --- */
+    function openCategoryBudgetsModal() {
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">Budgets cibles optionnels</h3>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="card-subtitle" style="margin-bottom:14px;">
+          Laisse vide ou à 0 ¥ pour masquer la jauge cible sur une catégorie.
+        </div>
+        <form id="modal-budgets-form">
+          ${CATEGORIES.map(c => `
+            <div class="form-inline" style="margin-bottom:9px;">
+              <div style="width:145px;font-size:14px;font-weight:550;">${c.emoji} ${escapeHtml(c.name)}</div>
+              <input type="number" inputmode="numeric" class="input" data-bcat="${c.id}" placeholder="Masqué (0 ¥)" value="${state.categoryBudgets[c.id] || ""}" style="flex:1;padding:9px 12px;" />
+            </div>
+          `).join("")}
+          <button type="submit" class="btn btn-primary btn-full" style="margin-top:10px;">Enregistrer</button>
+        </form>
+      `);
+
+      document.getElementById("modal-budgets-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const next = {};
+        modalContent.querySelectorAll("[data-bcat]").forEach(inp => {
+          const val = Math.max(0, toYenInt(inp.value));
+          if (val > 0) next[inp.dataset.bcat] = val;
+        });
+        state.categoryBudgets = next;
+        state.categoryBudgetsUpdatedAt = Date.now();
+        saveState();
+        closeModal();
+        showToast("Budgets cibles mis à jour");
+        render();
+      });
+    }
+
+    /* --- Modale Modèle Récurrent --- */
+    function openRecurringTemplateModal() {
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">Modèle récurrent</h3>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="card-subtitle" style="margin-bottom:14px;">
+          Valeurs injectées automatiquement à la création de chaque nouveau mois calendaire.
+        </div>
+        <div class="stat-tile static" style="margin-bottom:12px;">
+          <div class="stat-tile-label">Revenu mensuel récurrent</div>
+          <div class="stat-tile-value">${fmtYen(state.recurringIncome)}</div>
+        </div>
+        <div class="form-label">Charges fixes récurrentes (${state.recurringFixed.length})</div>
+        ${state.recurringFixed.length > 0 ? `
+          <div class="tx-list" style="margin-bottom:14px;">
+            ${state.recurringFixed.map(rf => `
+              <div class="tx-row" style="cursor:default;">
+                <div class="tx-info">
+                  <div class="tx-title">${escapeHtml(rf.name)}</div>
+                  <div class="tx-sub">${escapeHtml(CAT_MAP[rf.category]?.name || "Logement")}</div>
+                </div>
+                <div class="tx-amount">${fmtYen(rf.amount)}</div>
+              </div>
+            `).join("")}
+          </div>
+        ` : `<div class="empty-hint" style="margin-top:0;margin-bottom:14px;">Aucune charge récurrente définie.</div>`}
+        <button type="button" class="btn btn-primary btn-full" onclick="closeModal()">Fermer</button>
+      `);
+    }
+
+    /* --- Modale Choix Import JSON (Fusion non destructive ou Remplacement) --- */
+    function openImportChoiceModal(importedRaw) {
+      const normalized = normalizeState(importedRaw);
+      const monthCount = Object.keys(normalized.months).length;
+
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">Importer le fichier JSON</h3>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="card-subtitle" style="margin-bottom:16px;line-height:1.45;">
+          Fichier détecté (${monthCount} mois, épargne initiale ${fmtYen(normalized.initialSavings)}). Comment souhaites-tu l'importer ?
+        </div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <button type="button" class="btn btn-primary btn-full" id="btn-import-merge">
+            Fusionner (ajouter sans écraser)
+          </button>
+          <button type="button" class="btn btn-subtle btn-full" id="btn-import-replace">
+            Remplacer toutes les données actuelles
+          </button>
+        </div>
+      `);
+
+      document.getElementById("btn-import-merge").addEventListener("click", () => {
+        state = mergeStates(state, normalized);
+        saveState();
+        closeModal();
+        showToast("Données fusionnées avec succès");
+        render();
+      });
+
+      document.getElementById("btn-import-replace").addEventListener("click", () => {
+        state = normalized;
+        ensureCalendarMonths(state);
+        saveState();
+        closeModal();
+        showToast("Données importées");
+        render();
+      });
+    }
+
+    /* ==========================================================================
+       ÉVÉNEMENTS & FORMULAIRES RÉGLAGES
+       ========================================================================== */
+    function bindSettingsForms() {
+      const initForm = document.getElementById("form-initial-savings");
+      if (initForm) {
+        initForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          state.initialSavings = toYenInt(document.getElementById("input-initial-savings").value || 0);
+          state.initialSavingsUpdatedAt = Date.now();
+          saveState();
+          showToast("Épargne initiale enregistrée");
+          render();
+        });
+      }
+
+      const pastForm = document.getElementById("form-add-past-month");
+      if (pastForm) {
+        pastForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const m = Number(document.getElementById("past-month-m").value);
+          const y = Number(document.getElementById("past-month-y").value);
+          if (!y || !m || m < 1 || m > 12) return;
+          const key = `${y}-${String(m).padStart(2, "0")}`;
+
+          if (key >= getRealCurrentMonthKey()) {
+            showToast("Choisis un mois antérieur au mois en cours");
+            return;
+          }
+
+          if (state.months[key]) {
+            viewingArchivedMonthKey = key;
+            activeTab = "history";
+            showToast("Ce mois existe déjà — ouverture");
+            render();
+            return;
+          }
+
+          const inc = Math.max(0, toYenInt(document.getElementById("past-month-income").value || 0));
+          const copyFixed = document.getElementById("past-month-copy-fixed").checked;
+          const now = Date.now();
+
+          const fixedCharges = copyFixed
+            ? state.recurringFixed.map(rf => ({
+                id: `fc_${key.replace("-", "")}_${rf.id}`,
+                sourceRecurringId: rf.id,
+                name: rf.name,
+                amount: rf.amount,
+                category: rf.category,
+                updatedAt: now
+              }))
+            : [];
+
+          state.months[key] = {
+            key,
+            income: inc,
+            incomeUpdatedAt: now,
+            fixedCharges,
+            expenses: []
+          };
+
+          saveState();
+          viewingArchivedMonthKey = key;
+          activeTab = "history";
+          showToast(`${formatMonthTitle(key)} ajouté`);
+          render();
+        });
+      }
+
+      const ghForm = document.getElementById("form-github-sync");
+      if (ghForm) {
+        ghForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const tok = document.getElementById("input-gh-token").value.trim();
+          if (!tok) {
+            showToast("Colle ta clé GitHub ghp_...");
+            return;
+          }
+          syncWithGitHub({ silent: false, customToken: tok });
+        });
+      }
+    }
+
+    // Navigation entre onglets
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        if (target === "history" && activeTab === "history") {
+          viewingArchivedMonthKey = null;
+        }
+        activeTab = target;
+        window.scrollTo({ top: 0, behavior: "instant" });
+        render();
+      });
+    });
+
+    // Bouton flottant (+)
+    document.getElementById("fab-add").addEventListener("click", (e) => {
+      const mk = e.currentTarget.dataset.month || getRealCurrentMonthKey();
+      openExpenseModal(mk);
+    });
+
+    // Délégation des actions sur toute l'application
+    document.getElementById("app-view").addEventListener("click", (e) => {
+      const el = e.target.closest("[data-action]");
+      if (!el) return;
+      const action = el.dataset.action;
+
+      if (action === "open-income") {
+        openIncomeModal(el.dataset.month);
+      } else if (action === "open-fixed") {
+        openFixedChargesModal(el.dataset.month);
+      } else if (action === "open-add-expense") {
+        openExpenseModal(el.dataset.month);
+      } else if (action === "quick-cat-expense") {
+        openExpenseModal(el.dataset.month, el.dataset.cat);
+      } else if (action === "edit-expense") {
+        openExpenseModal(el.dataset.month, "alimentation", el.dataset.id);
+      } else if (action === "open-archived-month") {
+        viewingArchivedMonthKey = el.dataset.month;
+        window.scrollTo({ top: 0, behavior: "instant" });
+        render();
+      } else if (action === "back-to-history") {
+        viewingArchivedMonthKey = null;
+        render();
+      } else if (action === "open-gift-modal") {
+        openGiftModal(el.dataset.gtype || "in");
+      } else if (action === "edit-gift") {
+        openGiftModal("in", el.dataset.id);
+      } else if (action === "add-pocket") {
+        openPocketModal(null);
+      } else if (action === "edit-pocket") {
+        openPocketModal(el.dataset.id);
+      } else if (action === "open-category-budgets") {
+        openCategoryBudgetsModal();
+      } else if (action === "open-recurring-template") {
+        openRecurringTemplateModal();
+      } else if (action === "export-json") {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `yen-${getTodayISO()}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      } else if (action === "trigger-import-json") {
+        const inp = document.getElementById("json-file-input");
+        inp.value = "";
+        inp.click();
+      } else if (action === "reset-all") {
+        if (confirm("Réinitialiser l'application locale à 0 ¥ ?")) {
+          state = createBlankState();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          viewingArchivedMonthKey = null;
+          showToast("Application remise à 0 ¥");
+          render();
+        }
+      } else if (action === "disconnect-github") {
+        syncConfig = { token: "", gistId: "", lastSync: 0 };
+        saveSyncConfig();
+        syncStatusMsg = "";
+        syncStatusType = "";
+        showToast("Synchronisation GitHub déconnectée");
+        render();
+      }
+    });
+
+    // Gestion du fichier JSON importé
+    document.getElementById("json-file-input").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          openImportChoiceModal(parsed);
+        } catch (_) {
+          showToast("Fichier JSON invalide");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Synchronisation automatique au lancement et au retour au premier plan
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        if (ensureCalendarMonths(state)) saveState(false);
+        render();
+        if (syncConfig.token) syncWithGitHub({ silent: true });
+      }
+    });
+
+    // Démarrage
+    render();
+    if (syncConfig.token) {
+      syncWithGitHub({ silent: true });
+    }
+  </script>
+</body>
+</html>
