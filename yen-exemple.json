@@ -1,6 +1,6 @@
 {
   "app": "yen",
-  "version": 2,
+  "version": 3,
   "initialSavings": 350000,
   "initialSavingsUpdatedAt": 1766200000000,
   "recurringIncome": 320000,
@@ -52,21 +52,21 @@
     {
       "id": "p_secu",
       "name": "Matelas de sécurité",
-      "percent": 50,
+      "amount": 300000,
       "color": "#111827",
       "updatedAt": 1766200000000
     },
     {
       "id": "p_voyage",
       "name": "Voyages Japon",
-      "percent": 30,
+      "amount": 160000,
       "color": "#6366F1",
       "updatedAt": 1766200000000
     },
     {
       "id": "p_projets",
       "name": "Projets & Tech",
-      "percent": 20,
+      "amount": 98800,
       "color": "#14B8A6",
       "updatedAt": 1766200000000
     }
