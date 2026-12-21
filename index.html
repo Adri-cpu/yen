@@ -1163,6 +1163,27 @@
       return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
     }
 
+    function causalNow(...timestamps) {
+      let next = Date.now();
+      for (const t of timestamps) {
+        const n = Number(t || 0);
+        if (Number.isFinite(n) && n >= next) {
+          next = n + 1;
+        }
+      }
+      return next;
+    }
+
+    function stableFallbackId(prefix, seed) {
+      const str = String(seed || "");
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return `${prefix}_${(h >>> 0).toString(36)}`;
+    }
+
     function toYenInt(val) {
       const n = Number(val);
       return Number.isFinite(n) ? Math.round(n) : 0;
@@ -1261,9 +1282,23 @@
       };
     }
 
+    function isTombstoned(id, updatedAt, deletedIds) {
+      if (!id || !deletedIds) return false;
+      const delTs = Number(deletedIds[id] || 0);
+      return delTs > 0 && delTs >= Number(updatedAt || 0);
+    }
+
     function normalizeState(raw) {
       const base = createBlankState();
       if (!raw || typeof raw !== "object") return base;
+
+      const deletedIds = {};
+      if (raw.deletedIds && typeof raw.deletedIds === "object") {
+        for (const [id, ts] of Object.entries(raw.deletedIds)) {
+          const n = Number(ts || 0);
+          if (id && n > 0) deletedIds[id] = n;
+        }
+      }
 
       const out = {
         app: "yen",
@@ -1272,26 +1307,30 @@
         initialSavingsUpdatedAt: Number(raw.initialSavingsUpdatedAt ?? (raw.initialSavings ? 1 : 0)),
         recurringIncome: toYenInt(raw.recurringIncome ?? 0),
         recurringIncomeUpdatedAt: Number(raw.recurringIncomeUpdatedAt ?? (raw.recurringIncome ? 1 : 0)),
-        recurringFixed: Array.isArray(raw.recurringFixed) ? raw.recurringFixed.map(f => ({
-          id: String(f.id || uid("rf")),
-          name: String(f.name || "Charge fixe"),
-          amount: Math.max(0, toYenInt(f.amount)),
-          category: CAT_MAP[f.category] ? f.category : "logement",
-          updatedAt: Number(f.updatedAt || 1)
-        })) : [],
+        recurringFixed: Array.isArray(raw.recurringFixed)
+          ? raw.recurringFixed.map((f, i) => ({
+              id: String(f.id || stableFallbackId("rf", `${f.name}_${f.amount}_${f.category}_${i}`)),
+              name: String(f.name || "Charge fixe"),
+              amount: Math.max(0, toYenInt(f.amount)),
+              category: CAT_MAP[f.category] ? f.category : "logement",
+              updatedAt: Number(f.updatedAt || 1)
+            })).filter(f => !isTombstoned(f.id, f.updatedAt, deletedIds))
+          : [],
         categoryBudgets: {},
         categoryBudgetsUpdatedAt: Number(raw.categoryBudgetsUpdatedAt ?? 0),
         savingsPockets: [],
-        gifts: Array.isArray(raw.gifts) ? raw.gifts.map(g => ({
-          id: String(g.id || uid("g")),
-          type: g.type === "out" ? "out" : "in",
-          label: String(g.label || (g.type === "out" ? "Dépense" : "Crédit")),
-          amount: Math.max(0, toYenInt(g.amount)),
-          date: String(g.date || getTodayISO()),
-          updatedAt: Number(g.updatedAt || 1)
-        })) : [],
+        gifts: Array.isArray(raw.gifts)
+          ? raw.gifts.map((g, i) => ({
+              id: String(g.id || stableFallbackId("g", `${g.type}_${g.label}_${g.amount}_${g.date}_${i}`)),
+              type: g.type === "out" ? "out" : "in",
+              label: String(g.label || (g.type === "out" ? "Dépense" : "Crédit")),
+              amount: Math.max(0, toYenInt(g.amount)),
+              date: String(g.date || getTodayISO()),
+              updatedAt: Number(g.updatedAt || 1)
+            })).filter(g => !isTombstoned(g.id, g.updatedAt, deletedIds))
+          : [],
         months: {},
-        deletedIds: (raw.deletedIds && typeof raw.deletedIds === "object") ? { ...raw.deletedIds } : {}
+        deletedIds
       };
 
       if (raw.categoryBudgets && typeof raw.categoryBudgets === "object") {
@@ -1307,33 +1346,42 @@
       if (raw.months && typeof raw.months === "object") {
         for (const [k, m] of Object.entries(raw.months)) {
           if (!/^\d{4}-\d{2}$/.test(k) || !m) continue;
+          if (isTombstoned(`month_${k}`, m.incomeUpdatedAt || 1, deletedIds)) continue;
+          const cleanK = k.replace("-", "");
           out.months[k] = {
             key: k,
             income: Math.max(0, toYenInt(m.income ?? 0)),
             incomeUpdatedAt: Number(m.incomeUpdatedAt ?? (m.income ? 1 : 0)),
-            fixedCharges: Array.isArray(m.fixedCharges) ? m.fixedCharges.map(fc => ({
-              id: String(fc.id || uid("fc")),
-              sourceRecurringId: fc.sourceRecurringId ? String(fc.sourceRecurringId) : null,
-              name: String(fc.name || "Charge fixe"),
-              amount: Math.max(0, toYenInt(fc.amount)),
-              category: CAT_MAP[fc.category] ? fc.category : "logement",
-              updatedAt: Number(fc.updatedAt || 1)
-            })) : [],
-            expenses: Array.isArray(m.expenses) ? m.expenses.map(ex => ({
-              id: String(ex.id || uid("ex")),
-              label: String(ex.label || CAT_MAP[ex.category]?.name || "Dépense"),
-              amount: Math.max(0, toYenInt(ex.amount)),
-              category: CAT_MAP[ex.category] ? ex.category : "alimentation",
-              date: String(ex.date || `${k}-01`),
-              updatedAt: Number(ex.updatedAt || 1)
-            })) : []
+            fixedCharges: Array.isArray(m.fixedCharges)
+              ? m.fixedCharges.map((fc, i) => ({
+                  id: String(fc.id || stableFallbackId("fc", `${k}_${fc.name}_${fc.amount}_${fc.category}_${i}`)),
+                  sourceRecurringId: fc.sourceRecurringId ? String(fc.sourceRecurringId) : null,
+                  name: String(fc.name || "Charge fixe"),
+                  amount: Math.max(0, toYenInt(fc.amount)),
+                  category: CAT_MAP[fc.category] ? fc.category : "logement",
+                  updatedAt: Number(fc.updatedAt || 1)
+                })).filter(fc => {
+                  if (isTombstoned(fc.id, fc.updatedAt, deletedIds)) return false;
+                  if (fc.sourceRecurringId && isTombstoned(`fc_${cleanK}_${fc.sourceRecurringId}`, fc.updatedAt, deletedIds)) return false;
+                  return true;
+                })
+              : [],
+            expenses: Array.isArray(m.expenses)
+              ? m.expenses.map((ex, i) => ({
+                  id: String(ex.id || stableFallbackId("ex", `${k}_${ex.label}_${ex.amount}_${ex.category}_${ex.date}_${i}`)),
+                  label: String(ex.label || CAT_MAP[ex.category]?.name || "Dépense"),
+                  amount: Math.max(0, toYenInt(ex.amount)),
+                  category: CAT_MAP[ex.category] ? ex.category : "alimentation",
+                  date: String(ex.date || `${k}-01`),
+                  updatedAt: Number(ex.updatedAt || 1)
+                })).filter(ex => !isTombstoned(ex.id, ex.updatedAt, deletedIds))
+              : []
           };
         }
       }
 
       // Poches d'épargne en montant en Yens (¥), avec rétrocompatibilité si un ancien fichier avait "percent"
       if (Array.isArray(raw.savingsPockets) && raw.savingsPockets.length > 0) {
-        // Calcul éventuel de l'épargne totale pour convertir d'anciennes poches en %
         const currentKey = getRealCurrentMonthKey();
         let pastAcc = 0;
         for (const [k, m] of Object.entries(out.months)) {
@@ -1355,13 +1403,14 @@
               amt = Math.max(0, Math.round((approxTotalSav * toYenInt(p.percent)) / 100));
             }
             return {
-              id: String(p.id || uid("p")),
+              id: String(p.id || stableFallbackId("p", `${p.name}_${amt}_${idx}`)),
               name: String(p.name || "Poche"),
               amount: amt,
               color: String(p.color || POCKET_COLORS[idx % POCKET_COLORS.length]),
               updatedAt: Number(p.updatedAt ?? 1)
             };
-          });
+          })
+          .filter(p => !isTombstoned(p.id, p.updatedAt, deletedIds));
       }
 
       return out;
@@ -1442,8 +1491,14 @@
       return Array.from(map.values());
     }
 
-    function mergeFixedChargesForMonth(localCharges = [], remoteCharges = [], deletedIds = {}) {
-      const merged = mergeCollectionById(localCharges, remoteCharges, deletedIds);
+    function mergeFixedChargesForMonth(localCharges = [], remoteCharges = [], deletedIds = {}, monthKey = "") {
+      const cleanK = String(monthKey || "").replace("-", "");
+      const merged = mergeCollectionById(localCharges, remoteCharges, deletedIds).filter(fc => {
+        if (fc.sourceRecurringId && cleanK && isTombstoned(`fc_${cleanK}_${fc.sourceRecurringId}`, fc.updatedAt, deletedIds)) {
+          return false;
+        }
+        return true;
+      });
       const byRecurring = new Map();
       const result = [];
       for (const fc of merged) {
@@ -1481,16 +1536,19 @@
       for (const k of allMonthKeys) {
         const lm = L.months[k];
         const rm = R.months[k];
+        const maxMonthIncTs = Math.max(Number(lm?.incomeUpdatedAt || 0), Number(rm?.incomeUpdatedAt || 0));
+        if (isTombstoned(`month_${k}`, maxMonthIncTs || 1, deletedIds)) continue;
+
         if (lm && !rm) {
           mergedMonths[k] = {
             ...lm,
-            fixedCharges: mergeFixedChargesForMonth(lm.fixedCharges, [], deletedIds),
+            fixedCharges: mergeFixedChargesForMonth(lm.fixedCharges, [], deletedIds, k),
             expenses: mergeCollectionById(lm.expenses, [], deletedIds)
           };
         } else if (rm && !lm) {
           mergedMonths[k] = {
             ...rm,
-            fixedCharges: mergeFixedChargesForMonth([], rm.fixedCharges, deletedIds),
+            fixedCharges: mergeFixedChargesForMonth([], rm.fixedCharges, deletedIds, k),
             expenses: mergeCollectionById([], rm.expenses, deletedIds)
           };
         } else {
@@ -1498,8 +1556,8 @@
           mergedMonths[k] = {
             key: k,
             income: pickLocalInc ? lm.income : rm.income,
-            incomeUpdatedAt: Math.max(Number(lm.incomeUpdatedAt || 0), Number(rm.incomeUpdatedAt || 0)),
-            fixedCharges: mergeFixedChargesForMonth(lm.fixedCharges, rm.fixedCharges, deletedIds),
+            incomeUpdatedAt: maxMonthIncTs,
+            fixedCharges: mergeFixedChargesForMonth(lm.fixedCharges, rm.fixedCharges, deletedIds, k),
             expenses: mergeCollectionById(lm.expenses, rm.expenses, deletedIds)
           };
         }
@@ -1526,7 +1584,7 @@
     }
 
     /* ==========================================================================
-       PERSISTANCE LOCALE & SYNCHRONISATION GITHUB GIST NON DESTRUCTIVE
+       PERSISTANCE LOCALE & SYNCHRONISATION GITHUB GIST AUTOMATIQUE (CRDT PAR CLÉ)
        ========================================================================== */
     let state = loadLocalState();
     let activeTab = "current"; // gifts | savings | current | history | settings
@@ -1534,9 +1592,13 @@
 
     let syncConfig = loadSyncConfig();
     let syncInProgress = false;
+    let syncQueued = false;
+    let syncQueuedSilent = true;
+    let syncQueuedToken = null;
     let syncStatusMsg = "";
-    let syncStatusType = "";
+    let syncStatusType = ""; // "" | "ok" | "err"
     let autoSyncTimer = null;
+    let tokenInputTimer = null;
 
     function loadLocalState() {
       try {
@@ -1553,13 +1615,46 @@
     function saveState(triggerCloud = true) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       if (triggerCloud && syncConfig.token) {
-        scheduleAutoSync();
+        scheduleAutoSync(380);
       }
     }
 
-    function markDeleted(id) {
+    function markDeleted(id, itemUpdatedAt = 0) {
       if (!id) return;
-      state.deletedIds[id] = Date.now();
+      state.deletedIds[id] = causalNow(itemUpdatedAt, state.deletedIds[id]);
+    }
+
+    function tombstoneAllEntriesInState(targetState, keepIds = new Set()) {
+      let maxScalarTs = causalNow(
+        targetState.initialSavingsUpdatedAt,
+        targetState.recurringIncomeUpdatedAt,
+        targetState.categoryBudgetsUpdatedAt
+      );
+      for (const rf of targetState.recurringFixed || []) {
+        if (!keepIds.has(rf.id)) markDeleted(rf.id, rf.updatedAt);
+      }
+      for (const p of targetState.savingsPockets || []) {
+        if (!keepIds.has(p.id)) markDeleted(p.id, p.updatedAt);
+      }
+      for (const g of targetState.gifts || []) {
+        if (!keepIds.has(g.id)) markDeleted(g.id, g.updatedAt);
+      }
+      for (const [k, m] of Object.entries(targetState.months || {})) {
+        const cleanK = k.replace("-", "");
+        maxScalarTs = causalNow(maxScalarTs, m.incomeUpdatedAt);
+        for (const fc of m.fixedCharges || []) {
+          if (!keepIds.has(fc.id)) {
+            markDeleted(fc.id, fc.updatedAt);
+            if (fc.sourceRecurringId && !keepIds.has(fc.sourceRecurringId)) {
+              markDeleted(`fc_${cleanK}_${fc.sourceRecurringId}`, fc.updatedAt);
+            }
+          }
+        }
+        for (const ex of m.expenses || []) {
+          if (!keepIds.has(ex.id)) markDeleted(ex.id, ex.updatedAt);
+        }
+      }
+      return maxScalarTs;
     }
 
     function loadSyncConfig() {
@@ -1581,11 +1676,52 @@
       localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
     }
 
-    function scheduleAutoSync() {
+    function getSyncBadgeClass() {
+      if (!syncConfig.token) return "neutral";
+      if (syncStatusType === "err") return "negative";
+      if (syncInProgress) return "neutral";
+      return "";
+    }
+
+    function getSyncBadgeLabel() {
+      if (!syncConfig.token) return "Hors-ligne";
+      if (syncInProgress) return "Synchro…";
+      if (syncStatusType === "err") return "Erreur";
+      return "Synchronisé";
+    }
+
+    function updateSyncIndicatorsInPlace() {
+      const badge = document.getElementById("gh-sync-badge");
+      if (badge) {
+        const cls = getSyncBadgeClass();
+        badge.className = "pill-badge" + (cls ? " " + cls : "");
+        badge.textContent = getSyncBadgeLabel();
+      }
+      const st = document.getElementById("gh-sync-status");
+      if (st) {
+        st.className = "sync-status" + (syncStatusType ? " " + syncStatusType : "");
+        if (syncStatusType === "err" && syncStatusMsg) {
+          st.textContent = syncStatusMsg;
+          st.style.display = "";
+        } else {
+          st.textContent = "";
+          st.style.display = "none";
+        }
+      }
+    }
+
+    function isAnySettingsInputFocused() {
+      const active = document.activeElement;
+      if (!active || activeTab !== "settings") return false;
+      const tag = active.tagName;
+      return tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA";
+    }
+
+    function scheduleAutoSync(delay = 380) {
       clearTimeout(autoSyncTimer);
       autoSyncTimer = setTimeout(() => {
         syncWithGitHub({ silent: true });
-      }, 1100);
+      }, delay);
     }
 
     async function ghFetch(url, token, options = {}) {
@@ -1600,18 +1736,22 @@
     async function findOrCreateYenGist(token) {
       if (syncConfig.gistId) {
         const check = await ghFetch(`https://api.github.com/gists/${syncConfig.gistId}?t=${Date.now()}`, token);
-        if (check.ok) return await check.json();
+        if (check.ok) return { gist: await check.json(), created: false };
+        if (check.status === 401 || check.status === 403) {
+          throw new Error("Token GitHub invalide ou permission 'gist' manquante.");
+        }
+        syncConfig.gistId = "";
       }
 
-      const listRes = await ghFetch(`https://api.github.com/gists?per_page=60&t=${Date.now()}`, token);
+      const listRes = await ghFetch(`https://api.github.com/gists?per_page=100&t=${Date.now()}`, token);
       if (!listRes.ok) {
-        throw new Error("Clé GitHub invalide ou permission 'gist' manquante.");
+        throw new Error("Token GitHub invalide ou permission 'gist' manquante.");
       }
       const gists = await listRes.json();
       const found = Array.isArray(gists) ? gists.find(g => g && g.files && g.files[GIST_FILENAME]) : null;
       if (found) {
         const fullRes = await ghFetch(`https://api.github.com/gists/${found.id}?t=${Date.now()}`, token);
-        if (fullRes.ok) return await fullRes.json();
+        if (fullRes.ok) return { gist: await fullRes.json(), created: false };
       }
 
       const createRes = await ghFetch("https://api.github.com/gists", token, {
@@ -1629,69 +1769,109 @@
       if (!createRes.ok) {
         throw new Error("Impossible de créer le Gist privé sur GitHub.");
       }
-      return await createRes.json();
+      return { gist: await createRes.json(), created: true };
     }
 
-    async function syncWithGitHub({ silent = false, customToken = null } = {}) {
-      const token = (customToken !== null ? customToken : syncConfig.token).trim();
-      if (!token || syncInProgress) return;
+    async function readRemoteGistState(gist, token) {
+      const fileObj = gist && gist.files && gist.files[GIST_FILENAME];
+      if (!fileObj) return null;
+      let rawContent = fileObj.content;
+      if (fileObj.truncated && fileObj.raw_url) {
+        const rawRes = await fetch(fileObj.raw_url, { cache: "no-store" });
+        if (rawRes.ok) rawContent = await rawRes.text();
+      }
+      if (!rawContent) return null;
+      try {
+        return JSON.parse(rawContent);
+      } catch (_) {
+        return null;
+      }
+    }
 
-      syncInProgress = true;
-      if (!silent) {
-        syncStatusMsg = "Synchronisation en cours…";
-        syncStatusType = "";
-        if (activeTab === "settings") render();
+    async function syncWithGitHub({ silent = true, customToken = null } = {}) {
+      const token = (customToken !== null ? customToken : syncConfig.token).trim();
+      if (!token) return;
+      if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+
+      if (syncInProgress) {
+        syncQueued = true;
+        if (!silent) syncQueuedSilent = false;
+        if (customToken !== null) syncQueuedToken = token;
+        return;
       }
 
+      syncInProgress = true;
+      updateSyncIndicatorsInPlace();
+
       try {
-        const gist = await findOrCreateYenGist(token);
+        const { gist, created } = await findOrCreateYenGist(token);
         syncConfig.token = token;
         syncConfig.gistId = gist.id;
 
-        let remoteState = null;
-        const fileObj = gist.files && gist.files[GIST_FILENAME];
-        if (fileObj && fileObj.content) {
-          try {
-            remoteState = JSON.parse(fileObj.content);
-          } catch (_) {
-            remoteState = null;
-          }
+        const remoteRaw = created ? null : await readRemoteGistState(gist, token);
+        const beforeLocalJson = JSON.stringify(state);
+        const remoteNormalizedJson = remoteRaw ? JSON.stringify(normalizeState(remoteRaw)) : "";
+
+        if (remoteRaw) {
+          state = mergeStates(state, remoteRaw);
+        } else {
+          ensureCalendarMonths(state);
         }
 
-        if (remoteState) {
-          state = mergeStates(state, remoteState);
+        const mergedJson = JSON.stringify(state);
+        const localChanged = mergedJson !== beforeLocalJson;
+        const remoteNeedsPatch = created ? false : (mergedJson !== remoteNormalizedJson);
+
+        if (localChanged) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         }
 
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-
-        const patchRes = await ghFetch(`https://api.github.com/gists/${gist.id}`, token, {
-          method: "PATCH",
-          body: JSON.stringify({
-            files: {
-              [GIST_FILENAME]: {
-                content: JSON.stringify(state, null, 2)
+        if (remoteNeedsPatch) {
+          const patchRes = await ghFetch(`https://api.github.com/gists/${gist.id}`, token, {
+            method: "PATCH",
+            body: JSON.stringify({
+              files: {
+                [GIST_FILENAME]: {
+                  content: JSON.stringify(state, null, 2)
+                }
               }
-            }
-          })
-        });
-
-        if (!patchRes.ok) {
-          throw new Error("Échec de la mise à jour du Gist.");
+            })
+          });
+          if (!patchRes.ok) {
+            throw new Error("Échec de la mise à jour du Gist.");
+          }
         }
 
         syncConfig.lastSync = Date.now();
         saveSyncConfig();
-        syncStatusMsg = "Synchronisé (fusion non destructive active)";
+        syncStatusMsg = "";
         syncStatusType = "ok";
-        if (!silent) showToast("Synchronisation réussie");
-        render();
+
+        if (!silent) showToast("Synchronisation active");
+
+        if (isAnySettingsInputFocused()) {
+          updateSyncIndicatorsInPlace();
+        } else if (localChanged || !silent) {
+          render();
+        } else {
+          updateSyncIndicatorsInPlace();
+        }
       } catch (err) {
         syncStatusMsg = err.message || "Erreur de synchronisation GitHub.";
         syncStatusType = "err";
-        if (!silent) showToast("Erreur de synchronisation");
-        if (activeTab === "settings") render();
+        updateSyncIndicatorsInPlace();
       } finally {
         syncInProgress = false;
+        updateSyncIndicatorsInPlace();
+
+        if (syncQueued) {
+          const nextSilent = syncQueuedSilent;
+          const nextTok = syncQueuedToken;
+          syncQueued = false;
+          syncQueuedSilent = true;
+          syncQueuedToken = null;
+          syncWithGitHub({ silent: nextSilent, customToken: nextTok });
+        }
       }
     }
 
@@ -2141,9 +2321,7 @@
       let defPastM = curM - 1;
       if (defPastM < 1) { defPastM = 12; defPastY -= 1; }
 
-      const lastSyncStr = syncConfig.lastSync
-        ? new Date(syncConfig.lastSync).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
-        : "";
+
 
       return `
         ${renderHeader("Réglages", "settings-header-align")}
@@ -2212,40 +2390,23 @@
             <button class="btn btn-danger-soft btn-sm btn-full" data-action="reset-all">Réinitialiser à 0 ¥</button>
           </section>
 
-          <!-- 5. Synchronisation GitHub (TOUT EN BAS) -->
+          <!-- 5. Synchronisation GitHub (TOUT EN BAS — CHAMP TOKEN UNIQUEMENT) -->
           <section class="card">
-            <div class="card-header">
+            <div class="card-header" style="margin-bottom:12px;">
               <h2 class="card-title">Synchronisation GitHub</h2>
-              ${syncConfig.token ? `<span class="pill-badge">Actif</span>` : `<span class="pill-badge neutral">Hors-ligne</span>`}
+              <span id="gh-sync-badge" class="pill-badge ${getSyncBadgeClass()}">${escapeHtml(getSyncBadgeLabel())}</span>
             </div>
-            <div class="card-subtitle" style="margin-bottom:12px;line-height:1.4;">
-              Synchronisation automatique non destructive via Gist privé : les données de tes appareils s'additionnent sans s'écraser.
-            </div>
-
-            <form id="form-github-sync">
-              <div class="form-group">
-                <input
-                  type="password"
-                  class="input"
-                  id="input-gh-token"
-                  placeholder="Clé GitHub (ghp_...)"
-                  value="${escapeHtml(syncConfig.token)}"
-                  autocomplete="off"
-                />
-              </div>
-              <div class="btn-row">
-                <button type="submit" class="btn btn-primary" style="flex:1;" ${syncInProgress ? "disabled" : ""}>
-                  ${syncInProgress ? "Synchronisation…" : "Synchroniser"}
-                </button>
-                ${syncConfig.token ? `<button type="button" class="btn btn-subtle" data-action="disconnect-github">Déconnecter</button>` : ""}
-              </div>
-            </form>
-
-            ${(syncStatusMsg || lastSyncStr) ? `
-              <div class="sync-status ${syncStatusType}">
-                ${escapeHtml(syncStatusMsg || `Dernière synchro : ${lastSyncStr}`)}
-              </div>
-            ` : ""}
+            <input
+              type="password"
+              class="input"
+              id="input-gh-token"
+              placeholder="Token GitHub (ghp_...)"
+              value="${escapeHtml(syncConfig.token)}"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+            />
+            <div id="gh-sync-status" class="sync-status ${syncStatusType}" style="${syncStatusType === "err" && syncStatusMsg ? "" : "display:none;"}">${syncStatusType === "err" ? escapeHtml(syncStatusMsg) : ""}</div>
           </section>
         </div>
       `;
@@ -2347,18 +2508,18 @@
         e.preventDefault();
         const amount = Math.max(0, toYenInt(document.getElementById("m-income-val").value));
         const onlyThis = document.getElementById("m-income-only-this").checked;
-        const now = Date.now();
+        const now = causalNow(monthObj.incomeUpdatedAt, state.recurringIncomeUpdatedAt);
 
         monthObj.income = amount;
         monthObj.incomeUpdatedAt = now;
 
         if (!onlyThis) {
           state.recurringIncome = amount;
-          state.recurringIncomeUpdatedAt = now;
+          state.recurringIncomeUpdatedAt = causalNow(now, state.recurringIncomeUpdatedAt);
           for (const [k, m] of Object.entries(state.months)) {
             if (k > monthKey) {
               m.income = amount;
-              m.incomeUpdatedAt = now;
+              m.incomeUpdatedAt = causalNow(now, m.incomeUpdatedAt);
             }
           }
         }
@@ -2429,16 +2590,24 @@
           if (!target) return;
           const onlyThis = isPast || confirm("Supprimer uniquement sur ce mois-ci ?\n\nOK = Seulement ce mois-ci\nAnnuler = Supprimer aussi des mois suivants");
 
-          markDeleted(target.id);
+          markDeleted(target.id, target.updatedAt);
+          if (target.sourceRecurringId) {
+            markDeleted(`fc_${monthKey.replace("-", "")}_${target.sourceRecurringId}`, target.updatedAt);
+          }
           monthObj.fixedCharges = monthObj.fixedCharges.filter(x => x.id !== fcId);
 
           if (!onlyThis && target.sourceRecurringId) {
-            markDeleted(target.sourceRecurringId);
+            const rfObj = state.recurringFixed.find(r => r.id === target.sourceRecurringId);
+            markDeleted(target.sourceRecurringId, Math.max(Number(target.updatedAt || 0), Number(rfObj?.updatedAt || 0)));
             state.recurringFixed = state.recurringFixed.filter(r => r.id !== target.sourceRecurringId);
             for (const [k, m] of Object.entries(state.months)) {
               if (k > monthKey) {
+                const cleanFutureK = k.replace("-", "");
                 m.fixedCharges.forEach(c => {
-                  if (c.sourceRecurringId === target.sourceRecurringId) markDeleted(c.id);
+                  if (c.sourceRecurringId === target.sourceRecurringId) {
+                    markDeleted(c.id, c.updatedAt);
+                    markDeleted(`fc_${cleanFutureK}_${target.sourceRecurringId}`, c.updatedAt);
+                  }
                 });
                 m.fixedCharges = m.fixedCharges.filter(c => c.sourceRecurringId !== target.sourceRecurringId);
               }
@@ -2553,7 +2722,7 @@
 
       if (existing) {
         document.getElementById("m-exp-delete").addEventListener("click", () => {
-          markDeleted(existing.id);
+          markDeleted(existing.id, existing.updatedAt);
           monthObj.expenses = monthObj.expenses.filter(x => x.id !== existing.id);
           saveState();
           closeModal();
@@ -2568,7 +2737,7 @@
         const rawLabel = document.getElementById("m-exp-label").value.trim();
         const label = rawLabel || CAT_MAP[selectedCat].name;
         const date = document.getElementById("m-exp-date").value || defaultDate;
-        const now = Date.now();
+        const now = existing ? causalNow(existing.updatedAt, state.deletedIds[existing.id]) : causalNow();
 
         if (existing) {
           existing.amount = amount;
@@ -2625,7 +2794,7 @@
 
       if (existing) {
         document.getElementById("m-gift-del").addEventListener("click", () => {
-          markDeleted(existing.id);
+          markDeleted(existing.id, existing.updatedAt);
           state.gifts = state.gifts.filter(x => x.id !== existing.id);
           saveState();
           closeModal();
@@ -2639,7 +2808,7 @@
         const label = document.getElementById("m-gift-label").value.trim();
         const date = document.getElementById("m-gift-date").value || getTodayISO();
         if (amount <= 0 || !label) return;
-        const now = Date.now();
+        const now = existing ? causalNow(existing.updatedAt, state.deletedIds[existing.id]) : causalNow();
 
         if (existing) {
           existing.amount = amount;
@@ -2702,7 +2871,7 @@
       const delBtn = document.getElementById("m-pock-del");
       if (delBtn && existing) {
         delBtn.addEventListener("click", () => {
-          markDeleted(existing.id);
+          markDeleted(existing.id, existing.updatedAt);
           state.savingsPockets = state.savingsPockets.filter(p => p.id !== existing.id);
           saveState();
           closeModal();
@@ -2715,7 +2884,7 @@
         const name = document.getElementById("m-pock-name").value.trim();
         const amount = Math.max(0, toYenInt(document.getElementById("m-pock-amount").value));
         if (!name) return;
-        const now = Date.now();
+        const now = existing ? causalNow(existing.updatedAt, state.deletedIds[existing.id]) : causalNow();
 
         if (existing) {
           existing.name = name;
@@ -2761,7 +2930,7 @@
           if (val > 0) next[inp.dataset.bcat] = val;
         });
         state.categoryBudgets = next;
-        state.categoryBudgetsUpdatedAt = Date.now();
+        state.categoryBudgetsUpdatedAt = causalNow(state.categoryBudgetsUpdatedAt);
         saveState();
         closeModal();
         showToast("Budgets cibles mis à jour");
@@ -2833,6 +3002,30 @@
       });
 
       document.getElementById("btn-import-replace").addEventListener("click", () => {
+        const keepIds = new Set();
+        for (const rf of normalized.recurringFixed) keepIds.add(rf.id);
+        for (const p of normalized.savingsPockets) keepIds.add(p.id);
+        for (const g of normalized.gifts) keepIds.add(g.id);
+        for (const m of Object.values(normalized.months)) {
+          for (const fc of m.fixedCharges) keepIds.add(fc.id);
+          for (const ex of m.expenses) keepIds.add(ex.id);
+        }
+        const bumpTs = tombstoneAllEntriesInState(state, keepIds);
+        const mergedTombstones = { ...normalized.deletedIds, ...state.deletedIds };
+
+        normalized.initialSavingsUpdatedAt = causalNow(bumpTs, normalized.initialSavingsUpdatedAt);
+        normalized.recurringIncomeUpdatedAt = causalNow(bumpTs, normalized.recurringIncomeUpdatedAt);
+        normalized.categoryBudgetsUpdatedAt = causalNow(bumpTs, normalized.categoryBudgetsUpdatedAt);
+        normalized.recurringFixed.forEach(x => { x.updatedAt = causalNow(bumpTs, x.updatedAt, mergedTombstones[x.id]); });
+        normalized.savingsPockets.forEach(x => { x.updatedAt = causalNow(bumpTs, x.updatedAt, mergedTombstones[x.id]); });
+        normalized.gifts.forEach(x => { x.updatedAt = causalNow(bumpTs, x.updatedAt, mergedTombstones[x.id]); });
+        for (const m of Object.values(normalized.months)) {
+          m.incomeUpdatedAt = causalNow(bumpTs, m.incomeUpdatedAt);
+          m.fixedCharges.forEach(x => { x.updatedAt = causalNow(bumpTs, x.updatedAt, mergedTombstones[x.id]); });
+          m.expenses.forEach(x => { x.updatedAt = causalNow(bumpTs, x.updatedAt, mergedTombstones[x.id]); });
+        }
+        normalized.deletedIds = mergedTombstones;
+
         state = normalized;
         ensureCalendarMonths(state);
         saveState();
@@ -2851,7 +3044,7 @@
         initForm.addEventListener("submit", (e) => {
           e.preventDefault();
           state.initialSavings = toYenInt(document.getElementById("input-initial-savings").value || 0);
-          state.initialSavingsUpdatedAt = Date.now();
+          state.initialSavingsUpdatedAt = causalNow(state.initialSavingsUpdatedAt);
           saveState();
           showToast("Épargne initiale enregistrée");
           render();
@@ -2911,16 +3104,45 @@
         });
       }
 
-      const ghForm = document.getElementById("form-github-sync");
-      if (ghForm) {
-        ghForm.addEventListener("submit", (e) => {
-          e.preventDefault();
-          const tok = document.getElementById("input-gh-token").value.trim();
+      const ghInput = document.getElementById("input-gh-token");
+      if (ghInput) {
+        const applyTokenValue = (immediate = false) => {
+          clearTimeout(tokenInputTimer);
+          const tok = ghInput.value.trim();
           if (!tok) {
-            showToast("Colle ta clé GitHub ghp_...");
+            if (syncConfig.token) {
+              syncConfig = { token: "", gistId: "", lastSync: 0 };
+              saveSyncConfig();
+              syncStatusMsg = "";
+              syncStatusType = "";
+              updateSyncIndicatorsInPlace();
+            }
             return;
           }
-          syncWithGitHub({ silent: false, customToken: tok });
+          const run = () => {
+            const latestTok = ghInput.value.trim();
+            if (!latestTok) return;
+            if (latestTok === syncConfig.token && syncStatusType === "ok" && !immediate) return;
+            if (latestTok !== syncConfig.token) {
+              syncConfig.token = latestTok;
+              syncConfig.gistId = "";
+              saveSyncConfig();
+            }
+            syncWithGitHub({ silent: false, customToken: latestTok });
+          };
+          if (immediate) run();
+          else tokenInputTimer = setTimeout(run, 500);
+        };
+
+        ghInput.addEventListener("input", () => applyTokenValue(false));
+        ghInput.addEventListener("paste", () => setTimeout(() => applyTokenValue(true), 30));
+        ghInput.addEventListener("change", () => applyTokenValue(true));
+        ghInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            ghInput.blur();
+            applyTokenValue(true);
+          }
         });
       }
     }
@@ -2991,20 +3213,27 @@
         inp.value = "";
         inp.click();
       } else if (action === "reset-all") {
-        if (confirm("Réinitialiser l'application locale à 0 ¥ ?")) {
-          state = createBlankState();
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (confirm("Réinitialiser toutes les données à 0 ¥ ?")) {
+          const resetTs = tombstoneAllEntriesInState(state);
+          const preservedTombstones = { ...state.deletedIds };
+          for (const k of Object.keys(state.months || {})) {
+            if (k !== getRealCurrentMonthKey()) {
+              preservedTombstones[`month_${k}`] = causalNow(resetTs, preservedTombstones[`month_${k}`]);
+            }
+          }
+          const blank = createBlankState();
+          const curK = getRealCurrentMonthKey();
+          blank.initialSavingsUpdatedAt = resetTs;
+          blank.recurringIncomeUpdatedAt = resetTs;
+          blank.categoryBudgetsUpdatedAt = resetTs;
+          if (blank.months[curK]) blank.months[curK].incomeUpdatedAt = resetTs;
+          blank.deletedIds = preservedTombstones;
+          state = blank;
           viewingArchivedMonthKey = null;
+          saveState(true);
           showToast("Application remise à 0 ¥");
           render();
         }
-      } else if (action === "disconnect-github") {
-        syncConfig = { token: "", gistId: "", lastSync: 0 };
-        saveSyncConfig();
-        syncStatusMsg = "";
-        syncStatusType = "";
-        showToast("Synchronisation GitHub déconnectée");
-        render();
       }
     });
 
@@ -3024,14 +3253,28 @@
       reader.readAsText(file);
     });
 
-    // Synchronisation automatique au lancement et au retour au premier plan
+    // Synchronisation automatique en arrière-plan (ouverture, focus, retour réseau, veille active)
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") {
         if (ensureCalendarMonths(state)) saveState(false);
-        render();
+        if (!isAnySettingsInputFocused()) render();
         if (syncConfig.token) syncWithGitHub({ silent: true });
       }
     });
+
+    window.addEventListener("focus", () => {
+      if (syncConfig.token) syncWithGitHub({ silent: true });
+    });
+
+    window.addEventListener("online", () => {
+      if (syncConfig.token) syncWithGitHub({ silent: true });
+    });
+
+    setInterval(() => {
+      if (document.visibilityState === "visible" && syncConfig.token) {
+        syncWithGitHub({ silent: true });
+      }
+    }, 25000);
 
     // Démarrage
     render();
